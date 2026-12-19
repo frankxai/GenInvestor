@@ -1,0 +1,13 @@
+{
+  "name": "@geninvestor/portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The portfolio spine: a typed action registry whose risk gate is enforced in code, a serializable context snapshot, read-only data adapters with deterministic mocks, and an MCP bridge. Zero dependencies.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.ts\""
+  }
+}

@@ -49,3 +49,13 @@ test("claim schema requires at least one link", () => {
   assert.ok(validate(schema("claim"), { ...claim, kind: "guess" }).length > 0);
   assert.ok(validate(schema("claim"), { ...claim, confidence: 1.5 }).length > 0);
 });
+
+test("validator: inherited names cannot satisfy or evade a schema", () => {
+  const strict: Schema = { type: "object", additionalProperties: false, properties: { a: { type: "integer" } } };
+  for (const key of ["__proto__", "constructor", "toString", "hasOwnProperty"]) {
+    const hostile = JSON.parse(`{"a":1,${JSON.stringify(key)}:{"x":1}}`) as unknown;
+    assert.ok(validate(strict, hostile).some((e) => e.includes(`unexpected property "${key}"`)), key);
+  }
+  const needs: Schema = { type: "object", required: ["constructor"], properties: {} };
+  assert.ok(validate(needs, {}).some((e) => e.includes('missing required "constructor"')));
+});

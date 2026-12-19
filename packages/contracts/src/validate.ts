@@ -61,10 +61,13 @@ export function validate(schema: Schema, value: unknown, path = "$"): string[] {
     const obj = value as Record<string, unknown>;
     const props = (schema.properties ?? {}) as Record<string, Schema>;
     for (const req of (schema.required ?? []) as string[]) {
-      if (!(req in obj)) errors.push(`${path}: missing required "${req}"`);
+      // Own properties only: `"constructor" in {}` is true, so `in` lets an inherited name satisfy a requirement.
+      if (!Object.hasOwn(obj, req)) errors.push(`${path}: missing required "${req}"`);
     }
     for (const [key, v] of Object.entries(obj)) {
-      if (props[key]) errors.push(...validate(props[key], v, `${path}.${key}`));
+      // `props["__proto__"]` and `props["constructor"]` resolve to inherited objects, which would
+      // validate anything and defeat additionalProperties:false.
+      if (Object.hasOwn(props, key)) errors.push(...validate(props[key], v, `${path}.${key}`));
       else if (schema.additionalProperties === false) errors.push(`${path}: unexpected property "${key}"`);
     }
   }

@@ -82,7 +82,7 @@ export default function PortfolioPage() {
         <p className="sl-ticker text-muted-foreground max-w-sm text-xs">Information only. Nothing here places an order. Anything that changes a bot waits for your confirmation.</p>
       </header>
 
-      <div className="max-xl:order-9 grid gap-3 md:grid-cols-2 xl:col-span-2" aria-label="Sentiment">
+      <div className="max-xl:order-9 xl:col-span-2">
         <SlSentimentField series={sentiment} prices={{ BTC: btcPrice }} />
       </div>
 
@@ -98,7 +98,7 @@ export default function PortfolioPage() {
         <SlSignalFeed signals={signals} now={END} className="max-xl:order-3" />
       </div>
 
-      <div className="contents xl:flex xl:flex-col xl:gap-6">
+      <div className="contents xl:sticky xl:top-6 xl:flex xl:flex-col xl:gap-6">
         <SlBotGrid bots={bots} runtime={runtime} onChanged={refresh} className="max-xl:order-4" />
         <SlAgentDock
           agent={runtime.agent}

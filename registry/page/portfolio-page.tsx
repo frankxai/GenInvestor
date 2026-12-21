@@ -13,7 +13,7 @@ import type { SentimentSeries } from "@/components/starlight/sl-sentiment-field/
 import { SlSignalFeed } from "@/components/starlight/sl-signal-feed/sl-signal-feed";
 import { mockSignals } from "@/components/starlight/sl-signal-feed/model";
 import { registerPortfolioActions } from "@/lib/starlight/portfolio/actions";
-import { createMockBotDesk, createMockPortfolioAdapter } from "@/lib/starlight/portfolio/adapters";
+import { createMockBotDesk, createMockPortfolioAdapter, mockOpeningValue } from "@/lib/starlight/portfolio/adapters";
 import type { Balance, Bot } from "@/lib/starlight/portfolio/adapters";
 import { createContextStore } from "@/lib/starlight/portfolio/context";
 import type { PortfolioSnapshot } from "@/lib/starlight/portfolio/context";
@@ -58,6 +58,7 @@ function Markets() {
 
 // Everything below the adapters is mock data. Swap the adapters for server-backed, read-only ones
 // to go live; nothing in this page can place an order.
+const openingValue = mockOpeningValue();
 const END = Date.UTC(2026, 11, 20);
 const HOUR = 3_600_000;
 const historyShape = mockSeries({ seed: 7, count: 5000, end: END, stepMs: HOUR, start: 100_000, drift: 0.0001, volatility: 0.01 });
@@ -107,9 +108,8 @@ export default function PortfolioPage() {
   }, []);
 
   // Preserve the mock returns while anchoring the last point to the EUR book.
-  const total = snapshot?.totalValue;
+  const total = snapshot?.totalValue ?? openingValue;
   const { series, band } = React.useMemo(() => {
-    if (total === undefined) return { series: [], band: [] };
     const factor = total / historyShape[historyShape.length - 1]!.v;
     const series = historyShape.map(({ t, v }) => ({ t, v: v * factor }));
     return { series, band: mockBand(series, 0.04) };
@@ -122,7 +122,7 @@ export default function PortfolioPage() {
       <header className="max-xl:order-1 flex flex-wrap items-end justify-between gap-3 xl:col-span-2">
         <div>
           <h1 className="sl-ticker text-muted-foreground text-xs">Portfolio · mock data · read-only</h1>
-          <p className="sl-numeral text-5xl leading-none" data-testid="total">{snapshot ? eur(snapshot.totalValue) : "\u00a0"}</p>
+          <p className="sl-numeral text-5xl leading-none" data-testid="total">{eur(total)}</p>
         </div>
         <button type="button" aria-expanded={showCash} aria-controls="cash-check"
           className="sl-ticker rounded-full border px-4 py-3 text-sm hover:bg-muted" onClick={() => setShowCash(!showCash)}>

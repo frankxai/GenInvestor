@@ -84,14 +84,24 @@ const BOTS: Bot[] = [
   },
 ];
 
+const MOCK_CASH: Balance[] = [
+  { currency: "EUR", amount: 4_250 },
+  { currency: "USDC", amount: 1_800 },
+];
+
+// The simulation values USDC at par. Use the same fixtures for the static
+// first paint and the async adapter. Never substitute this for a live balance.
+export function mockOpeningValue(): number {
+  const cash = MOCK_CASH.reduce((sum, b) => sum + b.amount, 0);
+  const invested = POSITIONS.reduce((sum, p) => sum + p.qty * p.price, 0);
+  return Math.round((cash + invested) * 100) / 100;
+}
+
 export function createMockPortfolioAdapter(): PortfolioAdapter {
   return {
     id: "mock-portfolio",
     getPositions: async () => POSITIONS.map((p) => ({ ...p })),
-    getBalances: async () => [
-      { currency: "EUR", amount: 4_250 },
-      { currency: "USDC", amount: 1_800 },
-    ],
+    getBalances: async () => MOCK_CASH.map((b) => ({ ...b })),
   };
 }
 

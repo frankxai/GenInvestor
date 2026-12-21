@@ -35,3 +35,10 @@ test("non-demo cash needs EUR conversion before snapshot valuation", async () =>
   const portfolio = { ...createMockPortfolioAdapter(), id: "external" };
   await assert.rejects(buildSnapshot({ portfolio, bots: createMockBotDesk(), now: () => new Date(), pendingProposals: () => 0 }), /EUR/);
 });
+
+test("the pre-rendered demo agrees with the asynchronous book", async () => {
+  const { mockOpeningValue } = await import("../src/adapters.ts");
+  const snapshot = await buildSnapshot({ portfolio: createMockPortfolioAdapter(), bots: createMockBotDesk(),
+    now: () => new Date(), pendingProposals: () => 0 });
+  assert.equal(mockOpeningValue(), snapshot.totalValue);
+});

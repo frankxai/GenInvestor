@@ -35,7 +35,7 @@ import { MAX_MESSAGES, parseAgentRequest } from "../sl-agent-dock/model.ts";
 const okAction = { id: "bots.list", description: "list", risk: "read", inputSchema: { type: "object", additionalProperties: false, properties: {} } };
 
 test("the request parser bounds the body and refuses colliding tool names", () => {
-  const msgs = [{ role: "user" }];
+  const msgs = [{ role: "user", parts: [] }];
   assert.equal(parseAgentRequest({ messages: msgs, actions: [okAction] }).ok, true);
   assert.equal(parseAgentRequest(null).ok, false);
   assert.equal(parseAgentRequest({ messages: [], actions: [] }).ok, false);
@@ -71,4 +71,24 @@ test("an oversized body is refused from the header, or cancelled mid-stream, wit
   assert.equal(await readBounded(big.req, 10), null);
   assert.equal(big.wasCancelled(), true);
   assert.equal(await readBounded({ headers: { get: () => null }, body: null }, 10), "");
+});
+
+import { HISTORY_KEEP, boundHistory } from "../sl-agent-dock/model.ts";
+
+test("a message that is not a UI message is refused before it reaches the SDK", () => {
+  const act = [okAction];
+  assert.equal(parseAgentRequest({ messages: [{ role: "user" }], actions: act }).ok, false);
+  assert.equal(parseAgentRequest({ messages: [{ role: "root", parts: [] }], actions: act }).ok, false);
+  assert.equal(parseAgentRequest({ messages: ["hi"], actions: act }).ok, false);
+});
+
+test("a long chat is bounded to a user turn so it keeps working and no tool result is orphaned", () => {
+  const long = Array.from({ length: 200 }, (_, i) => ({ id: i, role: i % 3 === 0 ? "user" : i % 3 === 1 ? "assistant" : "tool" }));
+  const out = boundHistory(long);
+  assert.ok(out.length <= HISTORY_KEEP && out.length > 0);
+  assert.equal(out[0]?.role, "user");
+  assert.equal(out.at(-1), long.at(-1));
+  assert.ok(parseAgentRequest({ messages: out.map((m) => ({ role: m.role === "tool" ? "assistant" : m.role, parts: [] })), actions: [] }).ok);
+  assert.deepEqual(boundHistory(long.slice(0, 5)), long.slice(0, 5));
+  assert.deepEqual(boundHistory([{ role: "assistant" }, { role: "assistant" }], 1), []);
 });

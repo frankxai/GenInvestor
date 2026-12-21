@@ -50,6 +50,9 @@ export function parseAgentRequest(body: unknown): ParsedRequest {
   if (!isRecord(body)) return { ok: false, error: "body must be an object" };
   const { messages, actions, context } = body;
   if (!Array.isArray(messages) || messages.length === 0 || messages.length > MAX_MESSAGES) return { ok: false, error: "messages must be 1 to " + MAX_MESSAGES + " items" };
+  for (const m of messages) {
+    if (!isRecord(m) || (m.role !== "user" && m.role !== "assistant" && m.role !== "system") || !Array.isArray(m.parts)) return { ok: false, error: "a message is not a UI message" };
+  }
   const list = actions === undefined ? [] : actions;
   if (!Array.isArray(list) || list.length > MAX_ACTIONS) return { ok: false, error: "actions must be at most " + MAX_ACTIONS + " items" };
   const seen = new Set<string>();
@@ -86,4 +89,15 @@ export async function readBounded(req: { headers: { get(name: string): string | 
     chunks.push(value);
   }
   return new TextDecoder().decode(Buffer.concat(chunks));
+}
+
+/** Headroom under MAX_MESSAGES so a long chat keeps working instead of being refused by the route. */
+export const HISTORY_KEEP = MAX_MESSAGES - 10;
+
+/** The most recent messages, starting at a user turn so no tool result is left without the call it answers. */
+export function boundHistory<T extends { role: string }>(messages: readonly T[], keep = HISTORY_KEEP): T[] {
+  if (messages.length <= keep) return [...messages];
+  const tail = messages.slice(messages.length - keep);
+  const firstUser = tail.findIndex((m) => m.role === "user");
+  return firstUser === -1 ? [] : tail.slice(firstUser);
 }

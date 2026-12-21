@@ -5,7 +5,7 @@ import { DefaultChatTransport, lastAssistantMessageIsCompleteWithToolCalls } fro
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { AgentSurface } from "@/lib/starlight/portfolio/runtime";
-import { actionForTool, outcomeForModel } from "./model";
+import { actionForTool, boundHistory, outcomeForModel } from "./model";
 
 export interface SlAgentDockProps {
   /** The agent surface only. This component never receives a way to approve anything. */
@@ -29,10 +29,10 @@ export function SlAgentDock({ agent, getContext, onActivity, approvals, api = "/
   const [input, setInput] = useState("");
   const actions = useRef(agent.list());
 
-  const { messages, sendMessage, addToolOutput, status } = useChat({
+  const { messages, sendMessage, addToolOutput, status, error, setMessages } = useChat({
     transport: new DefaultChatTransport({
       api,
-      prepareSendMessagesRequest: ({ messages: history }) => ({ body: { messages: history, actions: actions.current, context: getContext?.() ?? null } }),
+      prepareSendMessagesRequest: ({ messages: history }) => ({ body: { messages: boundHistory(history), actions: actions.current, context: getContext?.() ?? null } }),
     }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithToolCalls,
     async onToolCall({ toolCall }) {
@@ -53,7 +53,15 @@ export function SlAgentDock({ agent, getContext, onActivity, approvals, api = "/
   return (
     <section className={className} aria-label="Agent dock">
       <div className="sl-glass-strong flex flex-col gap-3 rounded-xl p-4">
-        <h2 className="sl-ticker text-sm font-medium">Agent</h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="sl-ticker text-sm font-medium">Agent</h2>
+          {messages.length > 0 ? (
+            <button type="button" className="sl-ticker text-muted-foreground min-h-9 rounded-lg border px-3 text-xs" onClick={() => setMessages([])}>
+              New conversation
+            </button>
+          ) : null}
+        </div>
+        {error ? <p role="alert" className="text-sm" style={{ color: "var(--loss)" }} data-testid="dock-error">The agent could not answer: {error.message.slice(0, 160)}</p> : null}
 
         <ol className="flex max-h-96 flex-col gap-3 overflow-y-auto" aria-live="polite" data-testid="transcript">
           {messages.length === 0 ? <li className="text-muted-foreground text-sm">Ask about positions or bots. Anything that changes something is staged for you.</li> : null}

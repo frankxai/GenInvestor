@@ -28,6 +28,7 @@ function Card({ proposal, human, onSettled }: { proposal: Proposal; human: Human
       // An expired or refused challenge is dead. Drop it so Review comes back and issues a fresh one.
       setChallenge(null);
       setNote(e instanceof Error ? e.message : String(e));
+      onSettled(); // the proposal may have expired too, so re-read the list
     } finally {
       setBusy(false);
     }

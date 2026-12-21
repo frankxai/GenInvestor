@@ -137,6 +137,20 @@ await page.getByRole("radio", { name: "ALL", exact: true }).click();
 const all = Number(await slider.getAttribute("aria-valuemax"));
 if (day !== 24 || all !== 4999) failures.push("time range did not update the hourly series");
 metrics.range = { day, all };
+await page.getByRole("button", { name: "Reconcile cash" }).click();
+const cash = page.getByRole("region", { name: "Cash reconciliation" });
+const statement = cash.getByLabel("USDC statement");
+await statement.waitFor();
+const status = cash.getByRole("status");
+if (await status.textContent() !== "Difference found") failures.push("missing demo difference");
+await statement.fill("1800");
+if (await status.textContent() !== "Matched") failures.push("matching balances not recognized");
+await statement.fill("");
+if (await status.textContent() !== "Incomplete") failures.push("missing value treated as zero");
+await cash.getByRole("button", { name: "Reset sample" }).click();
+if ((await statement.inputValue()) !== "1795" || (await page.getByTestId("total").textContent()) !== balance)
+  failures.push("reset or read-only balance failed");
+await cash.screenshot({ path: out + "/reconciliation.png" });
 await page.context().close();
 
 // Approval flow in a real browser: a trusted click halts a bot, a scripted click does not.

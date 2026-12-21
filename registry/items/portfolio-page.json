@@ -10,6 +10,7 @@
     "@starlight/starlight-portfolio-core"
   ],
   "files": [
+    { "path": "registry/page/reconciliation.tsx", "type": "registry:component", "target": "components/starlight/reconciliation.tsx" },
     { "path": "registry/page/portfolio-page.tsx", "type": "registry:page", "target": "app/portfolio/page.tsx" }
   ]
 }

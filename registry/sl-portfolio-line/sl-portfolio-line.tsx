@@ -5,7 +5,6 @@ import {
   lttb,
   nearestIndex,
   rangeStart,
-  rebase,
   sliceFrom,
   type Point,
   type RangeKey,
@@ -89,22 +88,21 @@ export function SlPortfolioLine({
     return sliceFrom(series, rangeStart(range, last.t, first.t));
   }, [series, range]);
 
+  const bandByT = React.useMemo(() => new Map((band ?? []).map((b) => [b.t, b])), [band]);
   const rows = React.useMemo(() => {
     const first = visible[0];
     const last = visible[visible.length - 1];
     if (!first || !last) return [];
     const target = Math.min(MAX_POINTS, Math.max(3, width * 2));
-    const bench =
-      benchmark && benchmark.length > 1
-        ? rebase(sliceFrom(benchmark, first.t)).map((p) => ({ t: p.t, v: (p.v / 100) * first.v }))
-        : [];
-    const bandByT = new Map((band ?? []).map((b) => [b.t, b]));
+    // Scale only sampled benchmark points. The cursor still uses the full series.
+    const bench = benchmark && benchmark.length > 1 ? sliceFrom(benchmark, first.t) : [];
+    const base = bench[0]?.v;
     return lttb(visible, target).map((p) => {
       const b = bandByT.get(p.t);
       const bm = bench.length ? bench[nearestIndex(bench, p.t)] : undefined;
-      return { t: p.t, v: p.v, bench: bm?.v, band: b ? [b.lo, b.hi] : undefined };
+      return { t: p.t, v: p.v, bench: bm && base ? (bm.v / base) * first.v : undefined, band: b ? [b.lo, b.hi] : undefined };
     });
-  }, [visible, benchmark, band, width]);
+  }, [visible, benchmark, bandByT, width]);
 
   // Explicit domain: Recharts "auto" rounds out to nice ticks and leaves dead space under the line.
   const domain = React.useMemo((): [number, number] => {

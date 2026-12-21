@@ -14,13 +14,14 @@ import { SlSignalFeed } from "@/components/starlight/sl-signal-feed/sl-signal-fe
 import { mockSignals } from "@/components/starlight/sl-signal-feed/model";
 import { registerPortfolioActions } from "@/lib/starlight/portfolio/actions";
 import { createMockBotDesk, createMockPortfolioAdapter } from "@/lib/starlight/portfolio/adapters";
-import type { Bot } from "@/lib/starlight/portfolio/adapters";
+import type { Balance, Bot } from "@/lib/starlight/portfolio/adapters";
 import { createContextStore } from "@/lib/starlight/portfolio/context";
 import type { PortfolioSnapshot } from "@/lib/starlight/portfolio/context";
 import { createRuntime } from "@/lib/starlight/portfolio/runtime";
 
 import dynamic from "next/dynamic";
 
+const Reconciliation = dynamic(() => import("@/components/starlight/reconciliation"));
 const SlAgentDock = dynamic(() => import("@/components/starlight/sl-agent-dock/sl-agent-dock").then((m) => m.SlAgentDock));
 const SlApprovalCards = dynamic(() => import("@/components/starlight/sl-agent-dock/sl-approval-cards").then((m) => m.SlApprovalCards));
 const SlAllocationOrbit = dynamic(() => import("@/components/starlight/sl-allocation-orbit/sl-allocation-orbit").then((m) => m.SlAllocationOrbit));
@@ -70,31 +71,35 @@ const assets = Object.fromEntries(Object.entries(assetSeeds).map(([k, seed]) => 
 function createDesk() {
   const runtime = createRuntime();
   const desk = createMockBotDesk();
+  const portfolio = createMockPortfolioAdapter();
   const context = createContextStore({
-    portfolio: createMockPortfolioAdapter(),
+    portfolio,
     bots: desk,
     now: () => new Date(),
     pendingProposals: () => runtime.human.proposals().filter((p) => p.status === "pending").length,
   });
   registerPortfolioActions(runtime, { context, bots: desk, kill: desk });
-  return { runtime, desk, context };
+  return { runtime, desk, context, portfolio };
 }
 
 const eur = (n: number): string => n.toLocaleString("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 export default function PortfolioPage() {
-  const [{ runtime, desk, context }] = React.useState(createDesk);
+  const [{ runtime, desk, context, portfolio }] = React.useState(createDesk);
   const [range, setRange] = React.useState<RangeKey>("ALL");
+  const [showCash, setShowCash] = React.useState(false);
+  const [balances, setBalances] = React.useState<Balance[]>([]);
   const [bots, setBots] = React.useState<Bot[]>([]);
   const [snapshot, setSnapshot] = React.useState<PortfolioSnapshot | null>(null);
   const [version, setVersion] = React.useState(0);
   const [sentiment, setSentiment] = React.useState<readonly SentimentSeries[]>([]);
 
   const refresh = React.useCallback(() => {
+    void portfolio.getBalances().then(setBalances);
     void desk.listBots().then(setBots);
     void context.refresh().then(setSnapshot);
     setVersion((n) => n + 1);
-  }, [desk, context]);
+  }, [desk, context, portfolio]);
 
   React.useEffect(refresh, [refresh]);
   React.useEffect(() => {
@@ -104,7 +109,8 @@ export default function PortfolioPage() {
   // Preserve the mock returns while anchoring the last point to the EUR book.
   const total = snapshot?.totalValue;
   const { series, band } = React.useMemo(() => {
-    const factor = total === undefined ? 1 : total / historyShape[historyShape.length - 1]!.v;
+    if (total === undefined) return { series: [], band: [] };
+    const factor = total / historyShape[historyShape.length - 1]!.v;
     const series = historyShape.map(({ t, v }) => ({ t, v: v * factor }));
     return { series, band: mockBand(series, 0.04) };
   }, [total]);
@@ -118,7 +124,13 @@ export default function PortfolioPage() {
           <h1 className="sl-ticker text-muted-foreground text-xs">Portfolio · mock data · read-only</h1>
           <p className="sl-numeral text-5xl leading-none" data-testid="total">{snapshot ? eur(snapshot.totalValue) : "\u00a0"}</p>
         </div>
-        <p className="sl-ticker text-muted-foreground max-w-sm text-xs">Information only. Nothing here places an order. Anything that changes a bot waits for your confirmation.</p>
+        <button type="button" aria-expanded={showCash} aria-controls="cash-check"
+          className="sl-ticker rounded-full border px-4 py-3 text-sm hover:bg-muted" onClick={() => setShowCash(!showCash)}>
+          {showCash ? "Close comparison" : "Reconcile cash"}
+        </button>
+        <div id="cash-check" hidden={!showCash} className="w-full">
+          {showCash && <Reconciliation balances={balances} asOf={END} />}
+        </div>
       </header>
 
       <div className="max-xl:order-9 xl:col-span-2">

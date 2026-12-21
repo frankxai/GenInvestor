@@ -11,6 +11,7 @@
     { "path": "registry/core/validate.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/validate.ts" },
     { "path": "registry/core/adapters.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/adapters.ts" },
     { "path": "registry/core/context.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/context.ts" },
+    { "path": "registry/core/reconcile.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/reconcile.ts" },
     { "path": "registry/core/actions.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/actions.ts" }
   ]
 }

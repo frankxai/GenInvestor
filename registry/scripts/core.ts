@@ -7,7 +7,7 @@ const root = new URL("../../", import.meta.url);
 const out = new URL("../core/", import.meta.url);
 mkdirSync(out, { recursive: true });
 
-export const CORE_FILES = ["canonical", "audit", "runtime", "adapters", "context", "actions"] as const;
+export const CORE_FILES = ["canonical", "audit", "runtime", "adapters", "context", "reconcile", "actions"] as const;
 
 export function rewrite(source: string): string {
   return source

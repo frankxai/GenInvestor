@@ -38,6 +38,8 @@ export interface SnapshotSources {
 export async function buildSnapshot(src: SnapshotSources): Promise<PortfolioSnapshot> {
   const [positions, balances, bots] = await Promise.all([src.portfolio.getPositions(), src.portfolio.getBalances(), src.bots.listBots()]);
   // The mock books cash in EUR and USDC at par. A live adapter converts before it returns.
+  if (src.portfolio.id !== "mock-portfolio" && balances.some((b) => b.currency !== "EUR"))
+    throw new Error("Convert cash to EUR before building a valued snapshot.");
   const cash = balances.reduce((sum, b) => sum + b.amount, 0);
   const invested = positions.reduce((sum, p) => sum + p.qty * p.price, 0);
   const total = invested + cash;

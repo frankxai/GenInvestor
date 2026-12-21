@@ -7,3 +7,4 @@ export { verifyAudit } from "./audit.ts";
 export type { AuditEntry } from "./audit.ts";
 export * from "./coinbase.ts";
 export * from "./venues.ts";
+export * from "./reconcile.ts";

@@ -11,7 +11,7 @@ mkdir -p "$OUT"
 
 echo "::group::tokens and series gates"
 node --disable-warning=ExperimentalWarning "$ROOT/registry/scripts/tokens.ts" check | tail -1
-node --disable-warning=ExperimentalWarning --test "$ROOT/registry/test/*.test.ts"
+node --disable-warning=ExperimentalWarning --import "$ROOT/registry/test/register.mjs" --test "$ROOT/registry/test/*.test.ts"
 echo "::endgroup::"
 
 echo "::group::no any"
@@ -43,7 +43,7 @@ fs.writeFileSync("components.json",JSON.stringify(c,null,2));'
 echo "::endgroup::"
 
 echo "::group::install from @starlight"
-pnpm dlx shadcn@latest add @starlight/starlight-tokens @starlight/sl-portfolio-line --yes --overwrite
+pnpm dlx shadcn@latest add @starlight/starlight-tokens @starlight/sl-portfolio-line @starlight/sl-sentiment-field --yes --overwrite
 mkdir -p app/proof && cp "$ROOT/registry/proof/page.tsx" app/proof/page.tsx
 echo "::endgroup::"
 

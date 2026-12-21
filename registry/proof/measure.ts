@@ -50,15 +50,24 @@ for (const [vpName, viewport] of [["1280", { width: 1280, height: 800 }], ["390"
       });
       const y = box.y + box.height / 2;
       await page.mouse.move(box.x + 12, y);
-      for (let i = 0; i <= 300; i++) await page.mouse.move(box.x + 12 + ((box.width - 24) * i) / 300, y);
+      // The sweep ends at the latest point, which is also the resting value, so the
+      // gate samples mid-sweep. Comparing the end would pass a dead scrubber by luck.
+      let mid: string | null = resting;
+      for (let i = 0; i <= 300; i++) {
+        await page.mouse.move(box.x + 12 + ((box.width - 24) * i) / 300, y);
+        if (i === 150) {
+          await page.waitForTimeout(60);
+          mid = await readout.textContent();
+          await page.screenshot({ path: `${out}/line-1280-dark-scrub.png` });
+        }
+      }
       const deltas = await page.evaluate(() => {
         const w = window as unknown as { __d: number[]; __raf: number };
         cancelAnimationFrame(w.__raf);
         return w.__d;
       });
-      const scrubbed = await readout.textContent();
-      if (scrubbed === resting) failures.push("scrub did not change the readout (gate would pass a dead scrubber)");
-      await page.screenshot({ path: `${out}/line-1280-dark-scrub.png` });
+      if (mid === resting) failures.push("mid-sweep readout equals the resting value: the scrubber is dead");
+      metrics.readout = { resting, mid };
       metrics.scrub = {
         moves: 301,
         frames: deltas.length,
@@ -66,6 +75,14 @@ for (const [vpName, viewport] of [["1280", { width: 1280, height: 800 }], ["390"
         p95_ms: Number(percentile(deltas, 95).toFixed(1)),
         over_20ms: deltas.filter((d) => d > 20).length,
       };
+
+      const field = page.locator('section[aria-label="BTC sentiment"]');
+      const flag = await field.locator('[role="status"]').count();
+      if (flag !== 1) failures.push(`BTC divergence flag: expected 1, got ${flag}`);
+      await field.locator("svg rect").first().hover();
+      const evidence = await field.locator('[aria-live="polite"]').textContent();
+      if (!evidence || !/attention/.test(evidence)) failures.push("sentiment hover showed no reading");
+      metrics.sentiment = { divergenceFlag: flag, hover: evidence };
 
       await slider.focus();
       const before = Number(await slider.getAttribute("aria-valuenow"));

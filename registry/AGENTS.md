@@ -9,4 +9,4 @@ Invariants:
 4. Light and dark define the same keys; mode-invariant keys are listed in `test/tokens.test.ts`.
 5. `registry/preview/` is generated. Do not edit it; run `tokens.ts preview`.
 
-Run tests: `node --disable-warning=ExperimentalWarning --test "registry/test/*.test.ts"`
+Run tests: `node --disable-warning=ExperimentalWarning --import ./registry/test/register.mjs --test "registry/test/*.test.ts"`

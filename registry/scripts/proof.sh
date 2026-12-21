@@ -60,4 +60,9 @@ cp "$ROOT/registry/proof/measure.ts" ./measure.ts
 for i in $(seq 1 40); do curl -sf http://127.0.0.1:3000/portfolio >/dev/null && break; sleep 1; done
 PROOF_OUT="$OUT" node --disable-warning=ExperimentalWarning measure.ts
 echo "::endgroup::"
+
+echo "::group::lighthouse (mobile preset, CI runner)"
+pnpm dlx lighthouse@latest http://127.0.0.1:3000/portfolio --only-categories=performance,accessibility,best-practices --output=json --output-path="$OUT/lighthouse.json" --chrome-flags="--headless=new --no-sandbox" --quiet
+node "$ROOT/registry/scripts/lighthouse-gate.mjs" "$OUT/lighthouse.json"
+echo "::endgroup::"
 echo "proof complete: $OUT"

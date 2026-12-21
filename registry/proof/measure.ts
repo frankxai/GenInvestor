@@ -55,17 +55,16 @@ for (const [vpName, viewport] of [["1280", { width: 1280, height: 800 }], ["390"
       let mid: string | null = resting;
       for (let i = 0; i <= 300; i++) {
         await page.mouse.move(box.x + 12 + ((box.width - 24) * i) / 300, y);
-        if (i === 150) {
-          await page.waitForTimeout(60);
-          mid = await readout.textContent();
-          await page.screenshot({ path: `${out}/line-1280-dark-scrub.png` });
-        }
+        if (i === 150) mid = await readout.textContent();
       }
       const deltas = await page.evaluate(() => {
         const w = window as unknown as { __d: number[]; __raf: number };
         cancelAnimationFrame(w.__raf);
         return w.__d;
       });
+      await page.mouse.move(box.x + box.width / 2, y);
+      await page.waitForTimeout(80);
+      await page.screenshot({ path: `${out}/line-1280-dark-scrub.png` });
       if (mid === resting) failures.push("mid-sweep readout equals the resting value: the scrubber is dead");
       metrics.readout = { resting, mid };
       metrics.scrub = {

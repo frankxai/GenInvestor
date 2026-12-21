@@ -43,7 +43,7 @@ fs.writeFileSync("components.json",JSON.stringify(c,null,2));'
 echo "::endgroup::"
 
 echo "::group::install from @starlight"
-pnpm dlx shadcn@latest add @starlight/starlight-tokens @starlight/sl-portfolio-line @starlight/sl-sentiment-field --yes --overwrite
+pnpm dlx shadcn@latest add @starlight/starlight-font-display @starlight/starlight-tokens @starlight/sl-portfolio-line @starlight/sl-sentiment-field --yes --overwrite
 mkdir -p app/proof && cp "$ROOT/registry/proof/page.tsx" app/proof/page.tsx
 echo "::endgroup::"
 

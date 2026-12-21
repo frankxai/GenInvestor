@@ -2,13 +2,14 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "starlight-tokens",
   "type": "registry:theme",
+  "registryDependencies": ["@starlight/starlight-font-display"],
   "title": "Starlight tokens",
   "description": "Liquid Luxury design tokens for financial interfaces: slate glass in dark, paper ledger in light. Semantic roles for gain, loss, signal, agent and risk, plus glass, elevation and motion scales.",
   "cssVars": {
     "theme": {
-      "font-display": "\"Instrument Serif\", \"Times New Roman\", serif",
-      "font-sans": "\"Geist\", ui-sans-serif, system-ui, sans-serif",
-      "font-mono": "\"Geist Mono\", ui-monospace, \"SF Mono\", Menlo, monospace",
+      "font-display": "var(--font-instrument-serif, \"Instrument Serif\"), \"Times New Roman\", serif",
+      "font-sans": "var(--font-geist-sans, \"Geist\"), ui-sans-serif, system-ui, sans-serif",
+      "font-mono": "var(--font-geist-mono, \"Geist Mono\"), ui-monospace, \"SF Mono\", Menlo, monospace",
       "color-gain": "var(--gain)",
       "color-loss": "var(--loss)",
       "color-signal": "var(--signal)",

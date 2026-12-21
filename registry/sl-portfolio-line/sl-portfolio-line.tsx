@@ -104,6 +104,23 @@ export function SlPortfolioLine({
     });
   }, [visible, benchmark, band, width]);
 
+  // Explicit domain: Recharts "auto" rounds out to nice ticks and leaves dead space under the line.
+  const domain = React.useMemo((): [number, number] => {
+    let lo = Infinity;
+    let hi = -Infinity;
+    for (const r of rows) {
+      const values = [r.v, r.bench, r.band?.[0], r.band?.[1]];
+      for (const v of values) {
+        if (v === undefined) continue;
+        if (v < lo) lo = v;
+        if (v > hi) hi = v;
+      }
+    }
+    if (!Number.isFinite(lo)) return [0, 1];
+    const pad = (hi - lo) * 0.06 || 1;
+    return [lo - pad, hi + pad];
+  }, [rows]);
+
   const first = visible[0];
   const last = visible[visible.length - 1];
   const direction = first && last && last.v < first.v ? "loss" : "gain";
@@ -182,12 +199,12 @@ export function SlPortfolioLine({
 
   return (
     <div className={className}>
-      <div className="flex items-end justify-between gap-4 pb-3">
+      <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span ref={dateEl} className="text-muted-foreground block text-sm" />
           <span ref={valueEl} className="sl-numeral block text-5xl leading-none" />
         </div>
-        <div role="radiogroup" aria-label="Time range" className="flex gap-1">
+        <div role="radiogroup" aria-label="Time range" className="-mx-1 flex gap-1 overflow-x-auto px-1">
           {RANGES.map((key) => (
             <button
               key={key}
@@ -207,7 +224,7 @@ export function SlPortfolioLine({
         <ChartContainer config={config} className="h-full w-full">
           <ComposedChart data={rows} margin={MARGIN}>
             <XAxis dataKey="t" type="number" domain={["dataMin", "dataMax"]} hide />
-            <YAxis domain={["auto", "auto"]} hide />
+            <YAxis domain={domain} hide />
             {band ? <Area dataKey="band" stroke="none" fill="var(--color-band)" fillOpacity={0.14} isAnimationActive={false} /> : null}
             {benchmark ? <Line dataKey="bench" stroke="var(--color-bench)" strokeDasharray="4 4" strokeWidth={1.25} dot={false} isAnimationActive={false} /> : null}
             <Line dataKey="v" stroke="var(--color-v)" strokeWidth={2} dot={false} isAnimationActive={false} />
@@ -247,6 +264,31 @@ export function SlPortfolioLine({
           onKeyDown={onKey}
         />
       </div>
+
+      <ul className="sl-ticker text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="inline-block h-0.5 w-4" style={{ background: "var(--color-v)" }} />
+          Portfolio
+        </li>
+        {benchmark ? (
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block w-4 border-t border-dashed" style={{ borderColor: "var(--muted-foreground)" }} />
+            {benchmarkLabel}
+          </li>
+        ) : null}
+        {band ? (
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block h-2 w-4 rounded-sm" style={{ background: "var(--signal)", opacity: 0.3 }} />
+            Range
+          </li>
+        ) : null}
+        {events.length ? (
+          <li className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="bg-lumen inline-block size-2 rounded-full" />
+            Event
+          </li>
+        ) : null}
+      </ul>
     </div>
   );
 }

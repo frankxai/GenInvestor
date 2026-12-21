@@ -12,7 +12,7 @@ export interface SlSentimentFieldProps {
   readonly className?: string;
 }
 
-const LANE: Lane = { height: 34, amplitude: 11, maxThickness: 14 };
+const LANE: Lane = { height: 42, amplitude: 16, maxThickness: 16 };
 const GAP = 2;
 const W = 640;
 const LABEL: Record<SentimentSource, string> = { news: "News", social: "Social", onchain: "On-chain", agent: "Agent" };
@@ -68,6 +68,7 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
           const samples = series.bySource[source];
           return (
             <g key={source}>
+              <text x={4} y={top + 11} fontSize={10} fill="var(--muted-foreground)" style={{ fontFamily: "var(--font-mono)" }}>{LABEL[source]}</text>
               <line x1={0} x2={W} y1={top + LANE.height / 2} y2={top + LANE.height / 2} stroke="var(--border)" strokeDasharray="2 4" />
               <path d={ribbonPath(samples, x, top, LANE)} fill={FILL[source]} fillOpacity={0.5} stroke={FILL[source]} strokeWidth={1} />
               <rect x={0} y={top} width={W} height={LANE.height} fill="transparent" onPointerMove={onMove(source)} onPointerLeave={() => setHover(null)} />
@@ -75,12 +76,6 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
           );
         })}
       </svg>
-
-      <ul className="text-muted-foreground sl-ticker mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-        {SOURCES.map((s) => (
-          <li key={s}>{LABEL[s]}</li>
-        ))}
-      </ul>
 
       <div aria-live="polite" className="mt-3 min-h-10 text-sm">
         {hover && active ? (

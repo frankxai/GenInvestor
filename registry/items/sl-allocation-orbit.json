@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-allocation-orbit",
+  "type": "registry:component",
+  "title": "Allocation orbit",
+  "description": "Concentric rings (theme inside, holdings outside) that morph into area-weighted tiles. Every view has the same numbers in an accessible table.",
+  "registryDependencies": ["@starlight/starlight-tokens", "@starlight/starlight-portfolio-core"],
+  "files": [
+    { "path": "registry/sl-allocation-orbit/sl-allocation-orbit.tsx", "type": "registry:component", "target": "components/starlight/sl-allocation-orbit/sl-allocation-orbit.tsx" },
+    { "path": "registry/sl-allocation-orbit/model.ts", "type": "registry:lib", "target": "components/starlight/sl-allocation-orbit/model.ts" }
+  ]
+}

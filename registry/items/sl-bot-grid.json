@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-bot-grid",
+  "type": "registry:component",
+  "title": "Bot grid",
+  "description": "Bot cards with status, schedule, health and profit and loss attribution, and a hard kill switch that goes through the risk gate: stage, show the exact effect, wait out a dwell, then a trusted human click.",
+  "registryDependencies": ["@starlight/starlight-tokens", "@starlight/starlight-portfolio-core"],
+  "files": [
+    { "path": "registry/sl-bot-grid/sl-bot-grid.tsx", "type": "registry:component", "target": "components/starlight/sl-bot-grid/sl-bot-grid.tsx" },
+    { "path": "registry/sl-bot-grid/model.ts", "type": "registry:lib", "target": "components/starlight/sl-bot-grid/model.ts" }
+  ]
+}

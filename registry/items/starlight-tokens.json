@@ -1,0 +1,146 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "starlight-tokens",
+  "type": "registry:theme",
+  "registryDependencies": [
+    "@starlight/starlight-font-display"
+  ],
+  "title": "Starlight tokens",
+  "description": "Liquid Luxury design tokens for financial interfaces: slate glass in dark, paper ledger in light. Semantic roles for gain, loss, signal, agent and risk, plus glass, elevation and motion scales.",
+  "cssVars": {
+    "theme": {
+      "font-display": "var(--font-instrument-serif, \"Instrument Serif\"), \"Times New Roman\", serif",
+      "font-sans": "var(--font-geist-sans, \"Geist\"), ui-sans-serif, system-ui, sans-serif",
+      "font-mono": "var(--font-geist-mono, \"Geist Mono\"), ui-monospace, \"SF Mono\", Menlo, monospace",
+      "color-gain": "var(--gain)",
+      "color-loss": "var(--loss)",
+      "color-signal": "var(--signal)",
+      "color-agent": "var(--agent)",
+      "color-risk": "var(--risk)",
+      "color-lumen": "var(--lumen)",
+      "ease-sl-out": "cubic-bezier(0.23, 1, 0.32, 1)",
+      "ease-sl-in-out": "cubic-bezier(0.77, 0, 0.175, 1)",
+      "ease-sl-drawer": "cubic-bezier(0.32, 0.72, 0, 1)",
+      "shadow-sl-1": "var(--sl-elev-1)",
+      "shadow-sl-2": "var(--sl-elev-2)",
+      "shadow-sl-3": "var(--sl-elev-3)"
+    },
+    "light": {
+      "radius": "0.75rem",
+      "background": "oklch(0.975 0.006 85)",
+      "foreground": "oklch(0.2 0.01 60)",
+      "card": "oklch(0.995 0.003 85)",
+      "card-foreground": "oklch(0.2 0.01 60)",
+      "popover": "oklch(0.995 0.003 85)",
+      "popover-foreground": "oklch(0.2 0.01 60)",
+      "primary": "oklch(0.24 0.012 60)",
+      "primary-foreground": "oklch(0.975 0.006 85)",
+      "secondary": "oklch(0.94 0.008 85)",
+      "secondary-foreground": "oklch(0.24 0.012 60)",
+      "muted": "oklch(0.94 0.008 85)",
+      "muted-foreground": "oklch(0.45 0.012 60)",
+      "accent": "oklch(0.92 0.01 85)",
+      "accent-foreground": "oklch(0.24 0.012 60)",
+      "destructive": "oklch(0.5 0.18 25)",
+      "border": "oklch(0.2 0.01 60 / 12%)",
+      "input": "oklch(0.2 0.01 60 / 16%)",
+      "ring": "oklch(0.48 0.13 240)",
+      "gain": "oklch(0.45 0.13 155)",
+      "loss": "oklch(0.5 0.18 25)",
+      "signal": "oklch(0.48 0.13 240)",
+      "agent": "oklch(0.48 0.17 300)",
+      "risk": "oklch(0.5 0.12 65)",
+      "lumen": "oklch(0.82 0.09 85)",
+      "sl-glass-bg": "oklch(1 0 0 / 62%)",
+      "sl-glass-bg-strong": "oklch(1 0 0 / 82%)",
+      "sl-glass-border": "oklch(0.2 0.01 60 / 10%)",
+      "sl-glass-edge": "oklch(1 0 0 / 70%)",
+      "sl-glass-blur": "18px",
+      "sl-elev-1": "0 1px 2px oklch(0.2 0.01 60 / 8%)",
+      "sl-elev-2": "0 4px 14px oklch(0.2 0.01 60 / 10%), 0 1px 2px oklch(0.2 0.01 60 / 8%)",
+      "sl-elev-3": "0 18px 48px oklch(0.2 0.01 60 / 16%), 0 2px 6px oklch(0.2 0.01 60 / 8%)",
+      "sl-dur-fast": "120ms",
+      "sl-dur-base": "200ms",
+      "sl-dur-slow": "320ms"
+    },
+    "dark": {
+      "background": "oklch(0.155 0.006 265)",
+      "foreground": "oklch(0.96 0.005 85)",
+      "card": "oklch(0.21 0.008 265)",
+      "card-foreground": "oklch(0.96 0.005 85)",
+      "popover": "oklch(0.23 0.009 265)",
+      "popover-foreground": "oklch(0.96 0.005 85)",
+      "primary": "oklch(0.96 0.005 85)",
+      "primary-foreground": "oklch(0.18 0.008 265)",
+      "secondary": "oklch(0.26 0.01 265)",
+      "secondary-foreground": "oklch(0.96 0.005 85)",
+      "muted": "oklch(0.26 0.01 265)",
+      "muted-foreground": "oklch(0.72 0.01 265)",
+      "accent": "oklch(0.3 0.012 265)",
+      "accent-foreground": "oklch(0.96 0.005 85)",
+      "destructive": "oklch(0.74 0.17 22)",
+      "border": "oklch(1 0 0 / 10%)",
+      "input": "oklch(1 0 0 / 14%)",
+      "ring": "oklch(0.8 0.11 230)",
+      "gain": "oklch(0.8 0.17 155)",
+      "loss": "oklch(0.74 0.17 22)",
+      "signal": "oklch(0.8 0.11 230)",
+      "agent": "oklch(0.78 0.13 300)",
+      "risk": "oklch(0.8 0.15 70)",
+      "lumen": "oklch(0.92 0.07 85)",
+      "sl-glass-bg": "oklch(0.26 0.01 265 / 70%)",
+      "sl-glass-bg-strong": "oklch(0.22 0.009 265 / 90%)",
+      "sl-glass-border": "oklch(1 0 0 / 9%)",
+      "sl-glass-edge": "oklch(0.92 0.07 85 / 28%)",
+      "sl-glass-blur": "22px",
+      "sl-elev-1": "0 1px 2px oklch(0 0 0 / 40%)",
+      "sl-elev-2": "0 6px 18px oklch(0 0 0 / 42%), 0 1px 2px oklch(0 0 0 / 40%)",
+      "sl-elev-3": "0 24px 60px oklch(0 0 0 / 55%), 0 2px 6px oklch(0 0 0 / 40%)",
+      "sl-dur-fast": "120ms",
+      "sl-dur-base": "200ms",
+      "sl-dur-slow": "320ms"
+    }
+  },
+  "css": {
+    "@layer base": {
+      "body": {
+        "font-family": "var(--font-sans)",
+        "font-feature-settings": "\"ss01\", \"cv11\""
+      }
+    },
+    "@utility sl-glass": {
+      "background": "var(--sl-glass-bg)",
+      "border": "1px solid var(--sl-glass-border)",
+      "box-shadow": "inset 0 1px 0 var(--sl-glass-edge), var(--sl-elev-2)",
+      "backdrop-filter": "blur(var(--sl-glass-blur)) saturate(1.2)"
+    },
+    "@utility sl-glass-strong": {
+      "background": "var(--sl-glass-bg-strong)",
+      "border": "1px solid var(--sl-glass-border)",
+      "box-shadow": "inset 0 1px 0 var(--sl-glass-edge), var(--sl-elev-3)"
+    },
+    "@utility sl-numeral": {
+      "font-family": "var(--font-display)",
+      "font-variant-numeric": "lining-nums tabular-nums",
+      "letter-spacing": "-0.01em"
+    },
+    "@utility sl-ticker": {
+      "font-family": "var(--font-mono)",
+      "font-variant-numeric": "tabular-nums slashed-zero",
+      "letter-spacing": "0"
+    },
+    "@media (prefers-reduced-transparency: reduce)": {
+      ".sl-glass, .sl-glass-strong": {
+        "background": "var(--card)",
+        "backdrop-filter": "none"
+      }
+    },
+    "@media (prefers-reduced-motion: reduce)": {
+      ":root": {
+        "--sl-dur-fast": "0.01ms",
+        "--sl-dur-base": "0.01ms",
+        "--sl-dur-slow": "0.01ms"
+      }
+    }
+  }
+}

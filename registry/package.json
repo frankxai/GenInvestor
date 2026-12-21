@@ -1,0 +1,11 @@
+{
+  "name": "@geninvestor/registry",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --disable-warning=ExperimentalWarning --import ./test/register.mjs --test \"test/*.test.ts\"",
+    "tokens:check": "node --disable-warning=ExperimentalWarning scripts/tokens.ts check",
+    "tokens:preview": "node --disable-warning=ExperimentalWarning scripts/tokens.ts preview"
+  }
+}

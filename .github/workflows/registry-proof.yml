@@ -1,0 +1,40 @@
+name: registry-proof
+
+# Fires on demand, not on every push: add the label `ci:registry-proof` to a PR, or run
+# it by hand. Draft PRs therefore cost nothing until someone asks for the proof.
+on:
+  pull_request:
+    types: [labeled]
+  workflow_dispatch:
+
+concurrency:
+  group: registry-proof-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'ci:registry-proof'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Blank-app install proof
+        run: bash registry/scripts/proof.sh
+        env:
+          PROOF_OUT: ${{ runner.temp }}/proof-out
+      - name: Keep the proof output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: registry-proof
+          path: ${{ runner.temp }}/proof-out
+          retention-days: 3

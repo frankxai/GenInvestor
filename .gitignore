@@ -20,3 +20,6 @@ private/
 *.holdings.json
 *-real.json
 statements/
+registry/preview/
+registry/registry.json
+registry/core/

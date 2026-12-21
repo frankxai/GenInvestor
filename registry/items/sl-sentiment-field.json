@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-sentiment-field",
+  "type": "registry:component",
+  "title": "Sentiment field",
+  "description": "Per-asset sentiment ribbons by source (news, social, on-chain, agent consensus) with a price/sentiment divergence flag and the evidence behind each reading. Read-only data contract with a deterministic mock adapter.",
+  "registryDependencies": ["@starlight/starlight-tokens"],
+  "files": [
+    { "path": "registry/sl-sentiment-field/sl-sentiment-field.tsx", "type": "registry:component", "target": "components/starlight/sl-sentiment-field/sl-sentiment-field.tsx" },
+    { "path": "registry/sl-sentiment-field/contract.ts", "type": "registry:lib", "target": "components/starlight/sl-sentiment-field/contract.ts" },
+    { "path": "registry/sl-sentiment-field/divergence.ts", "type": "registry:lib", "target": "components/starlight/sl-sentiment-field/divergence.ts" },
+    { "path": "registry/sl-sentiment-field/ribbon.ts", "type": "registry:lib", "target": "components/starlight/sl-sentiment-field/ribbon.ts" },
+    { "path": "registry/sl-sentiment-field/mock-adapter.ts", "type": "registry:lib", "target": "components/starlight/sl-sentiment-field/mock-adapter.ts" }
+  ]
+}

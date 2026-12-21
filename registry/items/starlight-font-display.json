@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "starlight-font-display",
+  "type": "registry:font",
+  "title": "Instrument Serif",
+  "description": "Display serif for balances and numerals. Scoped to .sl-numeral so it never leaks into body text.",
+  "font": {
+    "family": "'Instrument Serif', serif",
+    "provider": "google",
+    "import": "Instrument_Serif",
+    "variable": "--font-instrument-serif",
+    "weight": ["400"],
+    "subsets": ["latin"],
+    "selector": ".sl-numeral",
+    "dependency": "@fontsource/instrument-serif"
+  }
+}

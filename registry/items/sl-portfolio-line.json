@@ -1,0 +1,31 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-portfolio-line",
+  "type": "registry:component",
+  "title": "Portfolio line",
+  "description": "Portfolio value over time with benchmark overlay, confidence band, event pins, range selector and a 60fps crosshair scrub that reads the full-resolution series with a decimated Recharts (default) or SVG plot.",
+  "dependencies": ["recharts"],
+  "registryDependencies": ["chart", "@starlight/starlight-tokens"],
+  "files": [
+    {
+      "path": "registry/sl-portfolio-line/recharts-plot.tsx",
+      "type": "registry:component",
+      "target": "components/starlight/sl-portfolio-line/recharts-plot.tsx"
+    },
+    {
+      "path": "registry/sl-portfolio-line/sl-portfolio-line.tsx",
+      "type": "registry:component",
+      "target": "components/starlight/sl-portfolio-line/sl-portfolio-line.tsx"
+    },
+    {
+      "path": "registry/sl-portfolio-line/series.ts",
+      "type": "registry:lib",
+      "target": "components/starlight/sl-portfolio-line/series.ts"
+    },
+    {
+      "path": "registry/sl-portfolio-line/mock-series.ts",
+      "type": "registry:lib",
+      "target": "components/starlight/sl-portfolio-line/mock-series.ts"
+    }
+  ]
+}

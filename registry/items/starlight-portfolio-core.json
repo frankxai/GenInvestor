@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "starlight-portfolio-core",
+  "type": "registry:lib",
+  "title": "Portfolio core",
+  "description": "The typed action registry with its in-code risk gate (read runs, propose stages a card, execute needs a human confirmation an agent cannot synthesize), the serializable portfolio snapshot, read-only adapter interfaces with deterministic mocks, and the portfolio action set. Zero runtime dependencies.",
+  "files": [
+    { "path": "registry/core/canonical.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/canonical.ts" },
+    { "path": "registry/core/audit.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/audit.ts" },
+    { "path": "registry/core/runtime.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/runtime.ts" },
+    { "path": "registry/core/validate.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/validate.ts" },
+    { "path": "registry/core/adapters.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/adapters.ts" },
+    { "path": "registry/core/context.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/context.ts" },
+    { "path": "registry/core/reconcile.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/reconcile.ts" },
+    { "path": "registry/core/actions.ts", "type": "registry:lib", "target": "lib/starlight/portfolio/actions.ts" }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-agent-dock",
+  "type": "registry:component",
+  "title": "Agent dock",
+  "description": "Streaming agent chat on the Vercel AI SDK. Tools run in the browser through the agent surface, so the risk gate applies. Shows a tool-call trace, sends the portfolio snapshot as context, and stages anything that is not a read as an approval card for the human. Ships a deterministic mock model so it runs with no key.",
+  "dependencies": ["ai", "@ai-sdk/react"],
+  "registryDependencies": ["@starlight/starlight-tokens", "@starlight/starlight-portfolio-core"],
+  "files": [
+    { "path": "registry/sl-agent-dock/sl-agent-dock.tsx", "type": "registry:component", "target": "components/starlight/sl-agent-dock/sl-agent-dock.tsx" },
+    { "path": "registry/sl-agent-dock/sl-approval-cards.tsx", "type": "registry:component", "target": "components/starlight/sl-agent-dock/sl-approval-cards.tsx" },
+    { "path": "registry/sl-agent-dock/model.ts", "type": "registry:lib", "target": "components/starlight/sl-agent-dock/model.ts" },
+    { "path": "registry/sl-agent-dock/mock-model.ts", "type": "registry:lib", "target": "components/starlight/sl-agent-dock/mock-model.ts" },
+    { "path": "registry/sl-agent-dock/route.ts", "type": "registry:file", "target": "app/api/portfolio-agent/route.ts" }
+  ]
+}

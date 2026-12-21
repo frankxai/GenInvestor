@@ -37,7 +37,8 @@ const PAIRS: ReadonlyArray<readonly [string, string]> = [
 // Glass must never cost a number its legibility. Two tiers: the strong tier carries
 // numbers and must hold every text role; the light tier is chrome and holds the
 // foreground only. Backdrops are what the app really puts behind glass (page, card,
-// loud chart fills). Blur averages the rest, so a uniform backdrop is the worst case.
+// loud chart fills). The strong tier has no blur, so nothing is averaged: a uniform
+// backdrop is the worst case a glyph can sit on.
 // Rule for consumers: never put number-bearing glass over photography.
 const GLASS_TIERS: Record<string, readonly string[]> = {
   "sl-glass-bg": ["foreground"],
@@ -143,7 +144,7 @@ body { margin: 0; font-family: var(--font-sans); background: #888; }
 header { display: flex; gap: 12px; align-items: center; margin-bottom: 20px; }
 .tag { font: 500 12px var(--font-mono); text-transform: uppercase; padding: 2px 8px; border: 1px solid var(--border); border-radius: 999px; }
 .muted { color: var(--muted-foreground); font-size: 13px; }
-.glass-strong { background: var(--sl-glass-bg-strong); border: 1px solid var(--sl-glass-border); box-shadow: inset 0 1px 0 var(--sl-glass-edge), var(--sl-elev-3); backdrop-filter: blur(var(--sl-glass-blur)) saturate(1.2); border-radius: var(--radius); padding: 20px; }
+.glass-strong { background: var(--sl-glass-bg-strong); border: 1px solid var(--sl-glass-border); box-shadow: inset 0 1px 0 var(--sl-glass-edge), var(--sl-elev-3); border-radius: var(--radius); padding: 20px; }
 .glass { background: var(--sl-glass-bg); border: 1px solid var(--sl-glass-border);
   box-shadow: inset 0 1px 0 var(--sl-glass-edge), var(--sl-elev-2);
   backdrop-filter: blur(var(--sl-glass-blur)) saturate(1.2); border-radius: var(--radius); padding: 20px; }

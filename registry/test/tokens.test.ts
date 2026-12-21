@@ -41,3 +41,9 @@ test("every semantic role has a value in both modes", () => {
     }
   }
 });
+
+test("number-bearing glass has no backdrop-filter (measured: it dropped 50 of 301 scrub frames on a GPU-less runner)", () => {
+  const css = (item as unknown as { css: Record<string, Record<string, string>> }).css;
+  assert.equal(css["@utility sl-glass-strong"]?.["backdrop-filter"], undefined);
+  assert.ok(css["@utility sl-glass"]?.["backdrop-filter"], "the chrome tier keeps its blur");
+});

@@ -15,6 +15,8 @@ export interface SlSentimentFieldProps {
 const LANE: Lane = { height: 42, amplitude: 16, maxThickness: 16 };
 const GAP = 2;
 const W = 640;
+/** Left gutter reserved for lane labels, so a label never sits on a ribbon. */
+const GUTTER = 58;
 const LABEL: Record<SentimentSource, string> = { news: "News", social: "Social", onchain: "On-chain", agent: "Agent" };
 const FILL: Record<SentimentSource, string> = {
   news: "var(--signal)",
@@ -33,7 +35,7 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
   const times = SOURCES.flatMap((s) => series.bySource[s].map((x) => x.t));
   const t0 = Math.min(...times);
   const t1 = Math.max(...times);
-  const x = (t: number): number => (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * W);
+  const x = (t: number): number => (t1 === t0 ? GUTTER : GUTTER + ((t - t0) / (t1 - t0)) * (W - GUTTER));
   const latest = merged[merged.length - 1];
   const height = SOURCES.length * (LANE.height + GAP);
 
@@ -80,8 +82,8 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
           <span
             key={source}
             aria-hidden="true"
-            className="sl-ticker text-muted-foreground pointer-events-none absolute left-1 text-[10px] leading-none"
-            style={{ top: `${(i * (LANE.height + GAP) / height) * 100}%` }}
+            className="sl-ticker text-muted-foreground pointer-events-none absolute left-0 text-[10px] leading-none"
+            style={{ top: `${((i * (LANE.height + GAP) + LANE.height / 2) / height) * 100}%`, transform: "translateY(-50%)" }}
           >
             {LABEL[source]}
           </span>

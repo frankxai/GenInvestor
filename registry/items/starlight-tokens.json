@@ -2,7 +2,9 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "starlight-tokens",
   "type": "registry:theme",
-  "registryDependencies": ["@starlight/starlight-font-display"],
+  "registryDependencies": [
+    "@starlight/starlight-font-display"
+  ],
   "title": "Starlight tokens",
   "description": "Liquid Luxury design tokens for financial interfaces: slate glass in dark, paper ledger in light. Semantic roles for gain, loss, signal, agent and risk, plus glass, elevation and motion scales.",
   "cssVars": {
@@ -115,8 +117,7 @@
     "@utility sl-glass-strong": {
       "background": "var(--sl-glass-bg-strong)",
       "border": "1px solid var(--sl-glass-border)",
-      "box-shadow": "inset 0 1px 0 var(--sl-glass-edge), var(--sl-elev-3)",
-      "backdrop-filter": "blur(var(--sl-glass-blur)) saturate(1.2)"
+      "box-shadow": "inset 0 1px 0 var(--sl-glass-edge), var(--sl-elev-3)"
     },
     "@utility sl-numeral": {
       "font-family": "var(--font-display)",

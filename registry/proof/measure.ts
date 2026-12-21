@@ -116,7 +116,8 @@ await page.context().close();
 const withBlur = await sweep(await open(browser, 1280, 800, "dark"));
 const noBlur = await sweep(await open(browser, 1280, 800, "dark", "* { backdrop-filter: none !important; }"));
 if (withBlur.mid === withBlur.resting) failures.push("mid-sweep readout equals the resting value: the scrubber is dead");
-metrics.scrub = { moves: 301, withBackdropFilter: withBlur, withoutBackdropFilter: noBlur };
+if (withBlur.over_20ms > withBlur.frames * 0.05) failures.push(`scrub perf: ${withBlur.over_20ms} of ${withBlur.frames} frames over 20ms on the default page (budget 5%)`);
+metrics.scrub = { moves: 301, defaultPage: withBlur, forcedNoBackdropFilter: noBlur };
 
 const shot = await open(browser, 1280, 800, "dark");
 const box = await shot.locator('[role="slider"]').boundingBox();

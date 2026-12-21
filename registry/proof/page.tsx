@@ -29,7 +29,7 @@ export default function ProofPage() {
           benchmarkLabel="S&P 500"
           band={band}
           range="ALL"
-          events={[{ t: series[2500]?.t ?? END, label: "Rebalance" }]}
+          events={[{ t: series[1800]?.t ?? END, label: "Rebalance" }]}
         />
       </div>
       <div className="mx-auto mt-6 max-w-3xl">

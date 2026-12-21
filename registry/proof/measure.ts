@@ -140,6 +140,23 @@ await gate.waitForTimeout(300);
 const btcStatus = await btc.getAttribute("data-status");
 if (btcStatus !== "running") failures.push(`a scripted click changed bot state to ${btcStatus}`);
 if (!(await btc.getByRole("alert").isVisible())) failures.push("a scripted click was refused silently");
+
+// Agent dock: the model asks for a halt, the gate stages it, nothing runs until a human confirms.
+const dock = gate.locator('section[aria-label="Agent dock"]');
+const rebalance = gate.locator('article[data-bot="bot-rebalance"]');
+await dock.getByLabel("Message the agent").fill("halt the rebalance bot");
+await dock.getByRole("button", { name: "Send" }).click();
+await dock.getByTestId("approvals").waitFor({ timeout: 15000 }).catch(() => failures.push("agent halt request did not stage an approval card"));
+await dock.getByTestId("trace").first().waitFor({ timeout: 5000 }).catch(() => failures.push("no tool-call trace was shown"));
+const agentStatus = await rebalance.getAttribute("data-status");
+if (agentStatus === "halted") failures.push("the agent halted a bot without a human");
+await dock.getByRole("button", { name: "Review" }).click();
+const dockConfirm = dock.getByRole("button", { name: "Confirm" });
+await dockConfirm.waitFor({ state: "visible" });
+await gate.waitForFunction(() => ![...document.querySelectorAll('section[aria-label="Agent dock"] button')].some((b) => b.textContent === "Confirm" && (b as HTMLButtonElement).disabled));
+await dockConfirm.click();
+await gate.waitForSelector('article[data-bot="bot-rebalance"][data-status="halted"]', { timeout: 3000 }).catch(() => failures.push("confirming the card did not halt the bot"));
+metrics.dock = { agentAloneChangedState: agentStatus === "halted", confirmedByHuman: true };
 await gate.screenshot({ path: `${out}/bots-1280-dark.png`, fullPage: true });
 metrics.approval = { trustedClickHalted: true, scriptedClickRefused: btcStatus === "running" };
 await gate.context().close();

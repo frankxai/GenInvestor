@@ -1,0 +1,31 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { MAX_ACTIONS, actionForTool, contextBlock, outcomeForModel, toToolName } from "../sl-agent-dock/model.ts";
+
+const actions = [{ id: "bots.halt", description: "", inputSchema: {}, risk: "execute" as const }];
+
+test("tool names survive the round trip to an action id", () => {
+  assert.equal(toToolName("bots.halt"), "bots_halt");
+  assert.equal(actionForTool(actions, "bots_halt")?.id, "bots.halt");
+  assert.equal(actionForTool(actions, "bots_halt_all"), undefined);
+});
+
+test("a staged outcome tells the model nothing ran", () => {
+  const proposal = { id: "p1", summary: "Halt bot-grid-eth now" } as never;
+  const out = outcomeForModel({ kind: "staged", proposal });
+  assert.equal(out.kind, "staged");
+  assert.match(String(out.note), /Nothing has run/);
+});
+
+test("every outcome kind maps to something the model can read", () => {
+  assert.equal(outcomeForModel({ kind: "denied", reason: "no" }).kind, "denied");
+  assert.equal(outcomeForModel({ kind: "invalid", errors: ["x"] }).kind, "invalid");
+  assert.equal(outcomeForModel({ kind: "failed", error: "boom" }).kind, "failed");
+  assert.deepEqual(outcomeForModel({ kind: "result", value: 1 }), { kind: "result", value: 1 });
+});
+
+test("context is embedded when present and the agent is told to fetch it when absent", () => {
+  assert.match(contextBlock({ totalValue: 10 }), /"totalValue":10/);
+  assert.match(contextBlock(null), /portfolio_snapshot/);
+  assert.ok(MAX_ACTIONS > 0);
+});

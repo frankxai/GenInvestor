@@ -21,6 +21,17 @@ export interface SlBotGridProps {
   className?: string;
 }
 
+const REFUSAL: Record<string, string> = {
+  untrusted_gesture: "Only a real click or tap can confirm this. Nothing was halted.",
+  too_fast: "That was too quick to have read the summary. Try again.",
+  challenge_expired: "This confirmation expired. Review the halt again.",
+};
+
+function refusalMessage(e: unknown): string {
+  const code = typeof e === "object" && e !== null && "code" in e ? String((e as { code: unknown }).code) : "";
+  return REFUSAL[code] ?? (e instanceof Error ? e.message : String(e));
+}
+
 const TONE_COLOR = { gain: "var(--gain)", loss: "var(--loss)", flat: "var(--muted-foreground)" } as const;
 const HEALTH_COLOR = { ok: "var(--gain)", degraded: "var(--risk)", down: "var(--loss)" } as const;
 
@@ -63,7 +74,7 @@ function BotCard({ bot, runtime, onChanged }: { bot: Bot; runtime: SlBotGridProp
       setReason("");
       onChanged?.();
     } catch (e) {
-      setPhase({ kind: "error", message: e instanceof Error ? e.message : String(e) });
+      setPhase({ kind: "error", message: refusalMessage(e) });
     }
   }
 

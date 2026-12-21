@@ -234,12 +234,10 @@ export function SlPortfolioLine({
         {events
           .filter((e) => first && last && e.t >= first.t && e.t <= last.t)
           .map((e) => (
-            <span
-              key={`${e.t}-${e.label}`}
-              title={e.label}
-              className="bg-lumen absolute top-1 size-2 -translate-x-1/2 rounded-full"
-              style={{ left: xOf(e.t) }}
-            />
+            <span key={`${e.t}-${e.label}`} aria-hidden="true" className="pointer-events-none absolute inset-y-0 w-2 -translate-x-1/2" style={{ left: xOf(e.t) }}>
+              <span className="bg-lumen absolute top-1 left-0 size-2 rounded-full" />
+              <span className="absolute top-4 bottom-0 left-1/2 border-l border-dashed" style={{ borderColor: "var(--border)" }} />
+            </span>
           ))}
 
         <div

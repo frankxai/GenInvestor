@@ -15,8 +15,6 @@ export interface SlSentimentFieldProps {
 const LANE: Lane = { height: 42, amplitude: 16, maxThickness: 16 };
 const GAP = 2;
 const W = 640;
-/** Left gutter reserved for lane labels, so a label never sits on a ribbon. */
-const GUTTER = 58;
 const LABEL: Record<SentimentSource, string> = { news: "News", social: "Social", onchain: "On-chain", agent: "Agent" };
 const FILL: Record<SentimentSource, string> = {
   news: "var(--signal)",
@@ -35,7 +33,7 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
   const times = SOURCES.flatMap((s) => series.bySource[s].map((x) => x.t));
   const t0 = Math.min(...times);
   const t1 = Math.max(...times);
-  const x = (t: number): number => (t1 === t0 ? GUTTER : GUTTER + ((t - t0) / (t1 - t0)) * (W - GUTTER));
+  const x = (t: number): number => (t1 === t0 ? 0 : ((t - t0) / (t1 - t0)) * W);
   const latest = merged[merged.length - 1];
   const height = SOURCES.length * (LANE.height + GAP);
 
@@ -64,7 +62,8 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
         </p>
       ) : null}
 
-      <div className="relative">
+      {/* The label column is real layout (pl-14), so a label can never sit on a ribbon at any width. */}
+      <div className="relative pl-14">
       <svg viewBox={`0 0 ${W} ${height}`} className="w-full" role="img" aria-label={`${series.asset} sentiment by source over time`}>
         {SOURCES.map((source, i) => {
           const top = i * (LANE.height + GAP);

@@ -1,0 +1,12 @@
+# registry
+
+The `@starlight` shadcn registry source: design tokens and components for the portfolio cockpit.
+
+Invariants:
+1. Tokens are the only place a colour, shadow, blur or duration value is written. Components reference variables.
+2. Every token change passes `node --disable-warning=ExperimentalWarning registry/scripts/tokens.ts check` (AA on every text role, light and dark, plus glass legibility over the realistic backdrops).
+3. Number-bearing text sits on `sl-glass-strong`. Never put it over photography.
+4. Light and dark define the same keys; mode-invariant keys are listed in `test/tokens.test.ts`.
+5. `registry/preview/` is generated. Do not edit it; run `tokens.ts preview`.
+
+Run tests: `node --disable-warning=ExperimentalWarning --test "registry/test/*.test.ts"`

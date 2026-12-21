@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { arcPath, arcs, treemap } from "../sl-allocation-orbit/model.ts";
+import { arcPath, arcs, holdingPath, treemap } from "../sl-allocation-orbit/model.ts";
 
 const S = [
   { key: "a", label: "a", weight: 0.5 },
@@ -36,4 +36,18 @@ test("the treemap tiles the box exactly and sizes tiles by weight", () => {
 
 test("zero-weight slices get no tile", () => {
   assert.equal(treemap([{ key: "z", label: "z", weight: 0 }, ...S], 100, 100).length, 3);
+});
+
+test("every holding has compatible ring and tile paths, including a full circle", () => {
+  for (const input of [S, S.slice(0, 1)]) {
+    const rects = treemap(input, 320, 320);
+    for (const arc of arcs(input)) {
+      const tile = rects.find((r) => r.key === arc.key)!;
+      const ring = holdingPath(arc, tile, false);
+      const box = holdingPath(arc, tile, true);
+      assert.notEqual(ring, box);
+      assert.equal(ring.replace(/[^MLZ]/g, ""), box.replace(/[^MLZ]/g, ""));
+      assert.doesNotMatch(ring + box, /NaN|Infinity/);
+    }
+  }
 });

@@ -78,9 +78,21 @@ async function open(browser: Browser, w: number, h: number, scheme: "light" | "d
   return page;
 }
 
-const browser = await chromium.launch();
+async function loadPanels(page: Page) {
+  // Exercise viewport-triggered imports before checking full-page layout.
+  for (const [label, section] of [["markets", "Markets"], ["allocation and risk", "Allocation"], ["agent dock", "Agent dock"]]) {
+    const trigger = page.getByRole("button", { name: "Load " + label, exact: true });
+    const element = (await trigger.elementHandles())[0];
+    if (element) await element.evaluate((el) => el.scrollIntoView({ block: "center" }));
+    await page.locator('section[aria-label="' + section + '"]').waitFor({ timeout: 8000 });
+  }
+  await page.locator('section[aria-label="Risk"]').waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const failures: string[] = [];
-const metrics: Record<string, unknown> = { runner: "ci", points: 5000 };
+const metrics: Record<string, unknown> = { runner: process.env.PROOF_RUNNER ?? "ci", points: 5000 };
 
 for (const [vp, w, h] of [["1280", 1280, 800], ["820", 820, 1180], ["390", 390, 844]] as const) {
   for (const scheme of ["light", "dark"] as const) {
@@ -89,6 +101,7 @@ for (const [vp, w, h] of [["1280", 1280, 800], ["820", 820, 1180], ["390", 390, 
     page.on("pageerror", (e) => errors.push(e.message));
     await page.reload({ waitUntil: "networkidle" });
     await page.evaluate((s) => document.documentElement.classList.toggle("dark", s === "dark"), scheme);
+    await loadPanels(page);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (overflow > 1) failures.push(`${vp}/${scheme} scrolls sideways by ${overflow}px`);
     await page.screenshot({ path: `${out}/line-${vp}-${scheme}.png`, fullPage: true });
@@ -99,6 +112,10 @@ for (const [vp, w, h] of [["1280", 1280, 800], ["820", 820, 1180], ["390", 390, 
 
 const page = await open(browser, 1280, 800, "dark");
 const slider = page.locator('[role="slider"]');
+const balance = await page.getByTestId("total").textContent();
+const latest = await page.getByTestId("line-readout").textContent();
+if (!balance?.includes("€") || latest !== balance) failures.push("chart and balance disagree");
+metrics.book = { balance, latest };
 const field = page.locator('section[aria-label="BTC sentiment"]');
 
 const flag = await field.locator('[role="status"]').count();
@@ -114,6 +131,12 @@ for (let i = 0; i < 5; i++) await page.keyboard.press("ArrowLeft");
 const after = Number(await slider.getAttribute("aria-valuenow"));
 if (after !== before - 5) failures.push(`keyboard: expected ${before - 5}, got ${after}`);
 metrics.keyboard = { before, after };
+await page.getByRole("radio", { name: "1D", exact: true }).click();
+const day = Number(await slider.getAttribute("aria-valuemax"));
+await page.getByRole("radio", { name: "ALL", exact: true }).click();
+const all = Number(await slider.getAttribute("aria-valuemax"));
+if (day !== 24 || all !== 4999) failures.push("time range did not update the hourly series");
+metrics.range = { day, all };
 await page.context().close();
 
 // Approval flow in a real browser: a trusted click halts a bot, a scripted click does not.
@@ -145,6 +168,7 @@ if (btcStatus !== "running") failures.push(`a scripted click changed bot state t
 if (!(await btc.getByRole("alert").isVisible())) failures.push("a scripted click was refused silently");
 
 // Agent dock: the model asks for a halt, the gate stages it, nothing runs until a human confirms.
+await loadPanels(gate);
 const dock = gate.locator('section[aria-label="Agent dock"]');
 const rebalance = gate.locator('article[data-bot="bot-rebalance"]');
 await dock.getByLabel("Message the agent").fill("halt the rebalance bot");
@@ -160,9 +184,9 @@ await dockConfirm.waitFor({ state: "visible" });
 await gate.waitForFunction(() => ![...document.querySelectorAll('section[aria-label="Agent dock"] button')].some((b) => b.textContent === "Confirm" && (b as HTMLButtonElement).disabled));
 await dockConfirm.click();
 await gate.waitForSelector('article[data-bot="bot-rebalance"][data-status="halted"]', { timeout: 3000 }).catch(() => failures.push("confirming the card did not halt the bot"));
-metrics.dock = { agentAloneChangedState: agentStatus === "halted", confirmedByHuman: true };
+metrics.dock = { agentAloneChangedState: agentStatus === "halted", confirmedByHuman: (await rebalance.getAttribute("data-status")) === "halted" };
 await gate.screenshot({ path: `${out}/bots-1280-dark.png`, fullPage: true });
-metrics.approval = { trustedClickHalted: true, scriptedClickRefused: btcStatus === "running" };
+metrics.approval = { trustedClickHalted: (await eth.getAttribute("data-status")) === "halted", scriptedClickRefused: btcStatus === "running" };
 await gate.context().close();
 
 const withBlur = await sweep(await open(browser, 1280, 800, "dark"));

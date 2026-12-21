@@ -68,3 +68,27 @@ export function treemap(slices: readonly Slice[], w: number, h: number): Rect[] 
 }
 
 export const percent = (weight: number): string => `${(weight * 100).toFixed(1)}%`;
+
+// Both endpoints use identical SVG commands. Rotate the correspondence so the
+// outer arc lands on the nearest outward tile edge instead of twisting through it.
+export function holdingPath(arc: Arc, tile: Rect, tiles: boolean): string {
+  const steps = 48;
+  const mid = (arc.a0 + arc.a1) / 2;
+  const side = Math.round(mid / (Math.PI / 2)) % 4;
+  const points: string[] = [];
+  for (const outer of [true, false]) {
+    for (let i = 0; i <= steps; i++) {
+      const t = outer ? i / steps : 1 - i / steps;
+      let [x, y] = pt(160, 160, outer ? 132 : 98, arc.a0 + (arc.a1 - arc.a0) * t);
+      if (tiles) {
+        let u = t;
+        let v = outer ? 0 : 1;
+        for (let j = 0; j < side; j++) [u, v] = [1 - v, u];
+        x = tile.x + tile.w * u;
+        y = tile.y + tile.h * v;
+      }
+      points.push(f(x) + " " + f(y));
+    }
+  }
+  return "M" + points.join("L") + "Z";
+}

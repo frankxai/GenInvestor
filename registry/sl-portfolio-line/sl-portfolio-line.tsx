@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { Area, ComposedChart, Line, XAxis, YAxis } from "recharts";
-import { ChartContainer, type ChartConfig } from "@/components/ui/chart";
 import {
   lttb,
   nearestIndex,
@@ -12,6 +10,8 @@ import {
   type Point,
   type RangeKey,
 } from "./series";
+
+const RechartsPlot = React.lazy(() => import("./recharts-plot"));
 
 export interface BandPoint extends Point {
   readonly lo: number;
@@ -30,6 +30,7 @@ export interface SlPortfolioLineProps {
   readonly benchmarkLabel?: string;
   readonly band?: readonly BandPoint[];
   readonly events?: readonly ChartEvent[];
+  readonly renderer?: "svg" | "recharts";
   readonly range?: RangeKey;
   readonly onRangeChange?: (range: RangeKey) => void;
   readonly format?: (value: number) => string;
@@ -65,6 +66,7 @@ export function SlPortfolioLine({
   benchmarkLabel = "Benchmark",
   band,
   events = [],
+  renderer = "recharts",
   range: controlled,
   onRangeChange,
   format = defaultFormat,
@@ -124,12 +126,6 @@ export function SlPortfolioLine({
   const first = visible[0];
   const last = visible[visible.length - 1];
   const direction = first && last && last.v < first.v ? "loss" : "gain";
-  const config = {
-    v: { label: "Portfolio", color: `var(--${direction})` },
-    bench: { label: benchmarkLabel, color: "var(--muted-foreground)" },
-    band: { label: "Range", color: "var(--signal)" },
-  } satisfies ChartConfig;
-
   const plotWidth = Math.max(1, width - MARGIN.left - MARGIN.right);
   const xOf = React.useCallback(
     (t: number): number => {
@@ -138,6 +134,27 @@ export function SlPortfolioLine({
     },
     [first, last, plotWidth],
   );
+
+  // The compact renderer shares the sampled data, scale and full-resolution cursor.
+  const paths = React.useMemo(() => {
+    if (renderer !== "svg") return { value: "", bench: "", band: "" };
+    const scale = (HEIGHT - MARGIN.top - MARGIN.bottom) / (domain[1] - domain[0]);
+    const point = (t: number, v: number) =>
+      xOf(t).toFixed(2) + "," + (MARGIN.top + (domain[1] - v) * scale).toFixed(2);
+    const top: string[] = [];
+    const bottom: string[] = [];
+    const bench: string[] = [];
+    const value: string[] = [];
+    for (const row of rows) {
+      value.push(point(row.t, row.v));
+      if (row.bench !== undefined) bench.push(point(row.t, row.bench));
+      if (row.band?.[0] !== undefined && row.band[1] !== undefined) {
+        top.push(point(row.t, row.band[1]));
+        bottom.push(point(row.t, row.band[0]));
+      }
+    }
+    return { value: value.join(" "), bench: bench.join(" "), band: top.concat(bottom.reverse()).join(" ") };
+  }, [renderer, rows, xOf, domain]);
 
   // Scrub path: pointer -> time -> binary search on the FULL series -> two DOM writes.
   // No React state, so a pointer move never re-renders the chart.
@@ -201,8 +218,8 @@ export function SlPortfolioLine({
     <div className={className}>
       <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span ref={dateEl} className="text-muted-foreground block text-sm" />
-          <span ref={valueEl} data-testid="line-readout" className="sl-numeral block text-5xl leading-none" />
+          <span ref={dateEl} className="text-muted-foreground block min-h-5 text-sm" />
+          <span ref={valueEl} data-testid="line-readout" className="sl-numeral block min-h-12 text-5xl leading-none" />
         </div>
         <div role="radiogroup" aria-label="Time range" className="-mx-1 flex gap-1 overflow-x-auto px-1">
           {RANGES.map((key) => (
@@ -221,15 +238,18 @@ export function SlPortfolioLine({
       </div>
 
       <div ref={wrap} className="relative" style={{ height: HEIGHT }}>
-        <ChartContainer config={config} className="h-full w-full">
-          <ComposedChart data={rows} margin={MARGIN}>
-            <XAxis dataKey="t" type="number" domain={["dataMin", "dataMax"]} hide />
-            <YAxis domain={domain} hide />
-            {band ? <Area dataKey="band" stroke="none" fill="var(--color-band)" fillOpacity={0.14} isAnimationActive={false} /> : null}
-            {benchmark ? <Line dataKey="bench" stroke="var(--color-bench)" strokeDasharray="4 4" strokeWidth={1.25} dot={false} isAnimationActive={false} /> : null}
-            <Line dataKey="v" stroke="var(--color-v)" strokeWidth={2} dot={false} isAnimationActive={false} />
-          </ComposedChart>
-        </ChartContainer>
+        {renderer === "svg" ? (
+          <svg aria-hidden="true" viewBox={`0 0 ${width} ${HEIGHT}`} preserveAspectRatio="none" className="size-full">
+            {band && paths.band && <polygon points={paths.band} fill="var(--signal)" fillOpacity={0.14} />}
+            {benchmark && <polyline points={paths.bench} fill="none" stroke="var(--muted-foreground)" strokeDasharray="4 4" strokeWidth={1.25} />}
+            <polyline points={paths.value} fill="none" stroke={`var(--${direction})`} strokeWidth={2} strokeLinejoin="round" />
+          </svg>
+        ) : (
+          <React.Suspense fallback={null}>
+            <RechartsPlot rows={rows} domain={domain} benchmarkLabel={benchmarkLabel} direction={direction}
+              benchmark={!!benchmark} band={!!band} margin={MARGIN} />
+          </React.Suspense>
+        )}
 
         {events
           .filter((e) => first && last && e.t >= first.t && e.t <= last.t)

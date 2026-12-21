@@ -44,8 +44,7 @@ fs.writeFileSync("components.json",JSON.stringify(c,null,2));'
 echo "::endgroup::"
 
 echo "::group::install from @starlight"
-pnpm dlx shadcn@latest add @starlight/starlight-font-display @starlight/starlight-tokens @starlight/sl-portfolio-line @starlight/sl-sentiment-field @starlight/starlight-portfolio-core @starlight/sl-bot-grid @starlight/sl-agent-dock --yes --overwrite
-mkdir -p app/proof && cp "$ROOT/registry/proof/page.tsx" app/proof/page.tsx
+pnpm dlx shadcn@latest add @starlight/starlight-font-display @starlight/portfolio-page --yes --overwrite
 echo "::endgroup::"
 
 echo "::group::typecheck and build"
@@ -58,7 +57,7 @@ pnpm add -D playwright
 pnpm exec playwright install --with-deps chromium
 cp "$ROOT/registry/proof/measure.ts" ./measure.ts
 (pnpm start >"$WORK/next.log" 2>&1 &)
-for i in $(seq 1 40); do curl -sf http://127.0.0.1:3000/proof >/dev/null && break; sleep 1; done
+for i in $(seq 1 40); do curl -sf http://127.0.0.1:3000/portfolio >/dev/null && break; sleep 1; done
 PROOF_OUT="$OUT" node --disable-warning=ExperimentalWarning measure.ts
 echo "::endgroup::"
 echo "proof complete: $OUT"

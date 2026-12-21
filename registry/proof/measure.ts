@@ -5,7 +5,7 @@
 import { chromium, type Browser, type Page } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 
-const base = process.env.PROOF_URL ?? "http://127.0.0.1:3000/proof";
+const base = process.env.PROOF_URL ?? "http://127.0.0.1:3000/portfolio";
 const out = process.env.PROOF_OUT ?? "proof-out";
 mkdirSync(out, { recursive: true });
 
@@ -27,7 +27,8 @@ interface Sweep {
 // Times only the sweep. No screenshots or waits inside it: they inflate frame times.
 async function sweep(page: Page): Promise<Sweep> {
   const slider = page.locator('[role="slider"]');
-  const readout = page.locator(".sl-numeral").first();
+  const readout = page.locator('[data-testid="line-readout"]');
+  await slider.scrollIntoViewIfNeeded();
   const box = await slider.boundingBox();
   if (!box) throw new Error("slider has no box");
   const resting = await readout.textContent();
@@ -81,13 +82,15 @@ const browser = await chromium.launch();
 const failures: string[] = [];
 const metrics: Record<string, unknown> = { runner: "ci", points: 5000 };
 
-for (const [vp, w, h] of [["1280", 1280, 800], ["390", 390, 844]] as const) {
+for (const [vp, w, h] of [["1280", 1280, 800], ["820", 820, 1180], ["390", 390, 844]] as const) {
   for (const scheme of ["light", "dark"] as const) {
     const page = await open(browser, w, h, scheme);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
     await page.reload({ waitUntil: "networkidle" });
     await page.evaluate((s) => document.documentElement.classList.toggle("dark", s === "dark"), scheme);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (overflow > 1) failures.push(`${vp}/${scheme} scrolls sideways by ${overflow}px`);
     await page.screenshot({ path: `${out}/line-${vp}-${scheme}.png`, fullPage: true });
     if (errors.length) failures.push(`${vp}/${scheme} page errors: ${errors.join(" | ")}`);
     await page.context().close();

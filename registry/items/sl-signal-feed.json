@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-signal-feed",
+  "type": "registry:component",
+  "title": "Signal feed",
+  "description": "A filterable feed of divergences, bot events, agent suggestions and news. Severity is a word, never colour alone. Relative times use an explicit clock.",
+  "registryDependencies": ["@starlight/starlight-tokens"],
+  "files": [
+    { "path": "registry/sl-signal-feed/sl-signal-feed.tsx", "type": "registry:component", "target": "components/starlight/sl-signal-feed/sl-signal-feed.tsx" },
+    { "path": "registry/sl-signal-feed/model.ts", "type": "registry:lib", "target": "components/starlight/sl-signal-feed/model.ts" }
+  ]
+}

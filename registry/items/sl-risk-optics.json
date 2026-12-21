@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-risk-optics",
+  "type": "registry:component",
+  "title": "Risk optics",
+  "description": "A range cone from realised volatility, rolling volatility, a correlation matrix with the numbers printed in every cell, and exposure by theme. Describes the past; never presented as a forecast.",
+  "registryDependencies": ["@starlight/starlight-tokens", "@starlight/sl-portfolio-line"],
+  "files": [
+    { "path": "registry/sl-risk-optics/sl-risk-optics.tsx", "type": "registry:component", "target": "components/starlight/sl-risk-optics/sl-risk-optics.tsx" },
+    { "path": "registry/sl-risk-optics/model.ts", "type": "registry:lib", "target": "components/starlight/sl-risk-optics/model.ts" }
+  ]
+}

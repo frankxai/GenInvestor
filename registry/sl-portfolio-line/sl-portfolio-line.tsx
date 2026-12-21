@@ -202,7 +202,7 @@ export function SlPortfolioLine({
       <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <span ref={dateEl} className="text-muted-foreground block text-sm" />
-          <span ref={valueEl} className="sl-numeral block text-5xl leading-none" />
+          <span ref={valueEl} data-testid="line-readout" className="sl-numeral block text-5xl leading-none" />
         </div>
         <div role="radiogroup" aria-label="Time range" className="-mx-1 flex gap-1 overflow-x-auto px-1">
           {RANGES.map((key) => (

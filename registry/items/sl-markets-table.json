@@ -1,0 +1,12 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sl-markets-table",
+  "type": "registry:component",
+  "title": "Markets table",
+  "description": "Search, class filter, sortable columns, sparklines and CSV export over a windowed list that only mounts the visible rows. CSV cells that start with a formula character are neutralised.",
+  "registryDependencies": ["@starlight/starlight-tokens"],
+  "files": [
+    { "path": "registry/sl-markets-table/sl-markets-table.tsx", "type": "registry:component", "target": "components/starlight/sl-markets-table/sl-markets-table.tsx" },
+    { "path": "registry/sl-markets-table/model.ts", "type": "registry:lib", "target": "components/starlight/sl-markets-table/model.ts" }
+  ]
+}

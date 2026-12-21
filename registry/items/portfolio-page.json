@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "portfolio-page",
+  "type": "registry:page",
+  "title": "Portfolio page",
+  "description": "The /portfolio cockpit: sentiment and balance on top, the value line over the markets table with allocation and risk beside it, bots over the agent dock in a right rail, and a purpose-built single column on a phone. Runs on mock adapters.",
+  "registryDependencies": [
+    "@starlight/sl-portfolio-line", "@starlight/sl-sentiment-field", "@starlight/sl-bot-grid", "@starlight/sl-agent-dock",
+    "@starlight/sl-allocation-orbit", "@starlight/sl-risk-optics", "@starlight/sl-markets-table", "@starlight/sl-signal-feed",
+    "@starlight/starlight-portfolio-core"
+  ],
+  "files": [
+    { "path": "registry/page/portfolio-page.tsx", "type": "registry:page", "target": "app/portfolio/page.tsx" }
+  ]
+}

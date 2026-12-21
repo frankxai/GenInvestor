@@ -62,13 +62,13 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
         </p>
       ) : null}
 
+      <div className="relative">
       <svg viewBox={`0 0 ${W} ${height}`} className="w-full" role="img" aria-label={`${series.asset} sentiment by source over time`}>
         {SOURCES.map((source, i) => {
           const top = i * (LANE.height + GAP);
           const samples = series.bySource[source];
           return (
             <g key={source}>
-              <text x={4} y={top + 11} fontSize={10} fill="var(--muted-foreground)" style={{ fontFamily: "var(--font-mono)" }}>{LABEL[source]}</text>
               <line x1={0} x2={W} y1={top + LANE.height / 2} y2={top + LANE.height / 2} stroke="var(--border)" strokeDasharray="2 4" />
               <path d={ribbonPath(samples, x, top, LANE)} fill={FILL[source]} fillOpacity={0.5} stroke={FILL[source]} strokeWidth={1} />
               <rect x={0} y={top} width={W} height={LANE.height} fill="transparent" onPointerMove={onMove(source)} onPointerLeave={() => setHover(null)} />
@@ -76,6 +76,17 @@ function Row({ series, price }: { series: SentimentSeries; price?: readonly Pric
           );
         })}
       </svg>
+        {SOURCES.map((source, i) => (
+          <span
+            key={source}
+            aria-hidden="true"
+            className="sl-ticker text-muted-foreground pointer-events-none absolute left-1 text-[10px] leading-none"
+            style={{ top: `${(i * (LANE.height + GAP) / height) * 100}%` }}
+          >
+            {LABEL[source]}
+          </span>
+        ))}
+      </div>
 
       <div aria-live="polite" className="mt-3 min-h-10 text-sm">
         {hover && active ? (

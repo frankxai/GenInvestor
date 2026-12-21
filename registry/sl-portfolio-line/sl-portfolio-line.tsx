@@ -267,7 +267,7 @@ export function SlPortfolioLine({
 
       <ul className="sl-ticker text-muted-foreground mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden="true" className="inline-block h-0.5 w-4" style={{ background: "var(--color-v)" }} />
+          <span aria-hidden="true" className="inline-block h-0.5 w-4" style={{ background: `var(--${direction})` }} />
           Portfolio
         </li>
         {benchmark ? (

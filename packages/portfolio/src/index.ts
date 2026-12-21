@@ -5,3 +5,4 @@ export * from "./mcp-bridge.ts";
 export * from "./runtime.ts";
 export { verifyAudit } from "./audit.ts";
 export type { AuditEntry } from "./audit.ts";
+export * from "./coinbase.ts";

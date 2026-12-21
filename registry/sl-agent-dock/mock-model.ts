@@ -46,15 +46,19 @@ export function createMockAgentModel(): MockLanguageModelV3 {
     doStream: async (options) => {
       const tools = new Set((options.tools ?? []).map((t) => t.name));
       const { call, text } = plan(options.prompt as unknown as Prompt, tools);
-      const chunks = call
+      const body = call
         ? [
             { type: "tool-input-start" as const, id: "call-1", toolName: call.name },
             { type: "tool-input-delta" as const, id: "call-1", delta: JSON.stringify(call.input) },
             { type: "tool-input-end" as const, id: "call-1" },
             { type: "tool-call" as const, toolCallId: "call-1", toolName: call.name, input: JSON.stringify(call.input) },
-            FINISH,
           ]
-        : [{ type: "text-start" as const, id: "t-1" }, { type: "text-delta" as const, id: "t-1", delta: text }, { type: "text-end" as const, id: "t-1" }, FINISH];
+        : [
+            { type: "text-start" as const, id: "t-1" },
+            { type: "text-delta" as const, id: "t-1", delta: text },
+            { type: "text-end" as const, id: "t-1" },
+          ];
+      const chunks = [...body, FINISH];
       return { stream: simulateReadableStream({ chunks, chunkDelayInMs: 20 }) };
     },
   });

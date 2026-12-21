@@ -47,3 +47,28 @@ test("the request parser bounds the body and refuses colliding tool names", () =
   assert.equal(parseAgentRequest({ messages: msgs, actions: [{ ...okAction, id: "Bad Id" }] }).ok, false);
   assert.equal(parseAgentRequest({ messages: msgs, actions: new Array(MAX_ACTIONS + 1).fill(okAction) }).ok, false);
 });
+
+import { readBounded } from "../sl-agent-dock/model.ts";
+
+test("an oversized body is refused from the header, or cancelled mid-stream, without buffering it", async () => {
+  const mk = (len: string | null, chunks: string[]) => {
+    let cancelled = false;
+    let i = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(c) {
+        if (i < chunks.length) c.enqueue(new TextEncoder().encode(chunks[i++]));
+        else c.close();
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    return { req: { headers: { get: (n: string) => (n === "content-length" ? len : null) }, body }, wasCancelled: () => cancelled };
+  };
+  assert.equal(await readBounded(mk("999", ["x"]).req, 10), null);
+  assert.equal(await readBounded(mk(null, ["hello", " world"]).req, 20), "hello world");
+  const big = mk(null, ["aaaaaa", "bbbbbb", "cccccc"]);
+  assert.equal(await readBounded(big.req, 10), null);
+  assert.equal(big.wasCancelled(), true);
+  assert.equal(await readBounded({ headers: { get: () => null }, body: null }, 10), "");
+});

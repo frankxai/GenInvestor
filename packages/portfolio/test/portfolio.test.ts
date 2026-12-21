@@ -137,3 +137,70 @@ test("an unknown bot id fails the draft and stages nothing", async () => {
   assert.equal(res.result?.isError, true);
   assert.equal(runtime.human.proposals().length, 0);
 });
+
+// Fixes from the independent review of d194150.
+
+test("a handler sees exactly what was validated, and input that is not plain JSON is refused", async () => {
+  const runtime = createRuntime();
+  const seen: unknown[] = [];
+  runtime.register({
+    id: "echo.read",
+    description: "echo",
+    risk: "read",
+    inputSchema: { type: "object", additionalProperties: false, properties: { n: { type: "number" } }, required: ["n"] },
+    handler: async (args) => {
+      seen.push(args);
+      return args;
+    },
+  });
+  // A getter that returns a valid number the first time and something else after: validation and
+  // execution must read the same snapshot, so the handler can never see a value that was not checked.
+  let reads = 0;
+  const sneaky = {
+    get n(): unknown {
+      reads += 1;
+      return reads === 1 ? 1 : "not a number";
+    },
+  };
+  const out = await runtime.agent.invoke("echo.read", sneaky);
+  // Either the snapshot validated and the handler saw that exact snapshot, or it was refused. Never a value that was not checked.
+  assert.ok(out.kind === "result" || out.kind === "invalid");
+  for (const s of seen) assert.equal(typeof (s as { n: unknown }).n, "number");
+  const stable = await runtime.agent.invoke("echo.read", { n: 2 });
+  assert.equal(stable.kind, "result");
+  assert.deepEqual(seen.at(-1), { n: 2 });
+  const bad = await runtime.agent.invoke("echo.read", { n: () => 1 });
+  assert.notEqual(bad.kind, "result");
+  const cyc: Record<string, unknown> = {};
+  cyc.n = cyc;
+  assert.equal((await runtime.agent.invoke("echo.read", cyc)).kind, "invalid");
+});
+
+test("changing the schema object after registration changes nothing, and list() hands out a frozen copy", async () => {
+  const runtime = createRuntime();
+  const schema = { type: "object" as const, additionalProperties: false as const, properties: { n: { type: "number" as const } }, required: ["n"] };
+  runtime.register({ id: "n.read", description: "n", risk: "read", inputSchema: schema, handler: async () => 1 });
+  schema.properties.n.type = "string" as unknown as "number";
+  assert.equal((await runtime.agent.invoke("n.read", { n: 5 })).kind, "result");
+  const listed = runtime.agent.list().find((a) => a.id === "n.read");
+  assert.ok(listed && Object.isFrozen(listed.inputSchema));
+  assert.notEqual(listed?.inputSchema, schema);
+});
+
+test("the default clock is monotonic: a wall-clock jump cannot shorten a dwell", async () => {
+  const realNow = Date.now;
+  try {
+    const runtime = createRuntime({ minDwellMs: 600 });
+    const desk = createMockBotDesk();
+    const context = createContextStore({ portfolio: createMockPortfolioAdapter(), bots: desk, now: () => new Date(), pendingProposals: () => 0 });
+    registerPortfolioActions(runtime, { context, bots: desk, kill: desk });
+    const staged = await runtime.agent.invoke("bots.halt", { botId: "bot-dca-btc", reason: "review fix check" });
+    assert.equal(staged.kind, "staged");
+    if (staged.kind !== "staged") return;
+    const challenge = await runtime.human.beginApproval(staged.proposal.id);
+    Date.now = () => realNow() + 3_600_000; // the wall clock leaps an hour forward
+    await assert.rejects(runtime.human.approve(challenge, { isTrusted: true, type: "click" }), (e: { code?: string }) => e.code === "too_fast");
+  } finally {
+    Date.now = realNow;
+  }
+});

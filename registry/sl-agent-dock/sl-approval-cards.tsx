@@ -9,6 +9,7 @@ function Card({ proposal, human, onSettled }: { proposal: Proposal; human: Human
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [ready, setReady] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (!challenge) return;
@@ -18,11 +19,17 @@ function Card({ proposal, human, onSettled }: { proposal: Proposal; human: Human
   }, [challenge]);
 
   const guard = async (work: () => Promise<unknown>): Promise<void> => {
+    if (busy) return;
+    setBusy(true);
     try {
       await work();
       onSettled();
     } catch (e) {
+      // An expired or refused challenge is dead. Drop it so Review comes back and issues a fresh one.
+      setChallenge(null);
       setNote(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
     }
   };
 
@@ -33,14 +40,14 @@ function Card({ proposal, human, onSettled }: { proposal: Proposal; human: Human
       {proposal.draft ? <p className="sl-ticker text-muted-foreground text-xs break-all">{JSON.stringify(proposal.draft)}</p> : null}
       <div className="flex gap-2">
         {proposal.risk === "execute" && !challenge ? (
-          <button type="button" className="sl-ticker min-h-11 flex-1 rounded-lg border px-3 text-sm font-medium" onClick={() => void guard(async () => setChallenge(await human.beginApproval(proposal.id)))}>
+          <button type="button" disabled={busy} className="sl-ticker min-h-11 flex-1 rounded-lg border px-3 text-sm font-medium disabled:opacity-50" onClick={() => void guard(async () => setChallenge(await human.beginApproval(proposal.id)))}>
             Review
           </button>
         ) : null}
         {challenge ? (
           <button
             type="button"
-            disabled={!ready}
+            disabled={!ready || busy}
             className="sl-ticker min-h-11 flex-1 rounded-lg px-3 text-sm font-medium disabled:opacity-50"
             style={{ background: "var(--loss)", color: "var(--background)" }}
             onClick={(e) => void guard(() => human.approve(challenge, { isTrusted: e.nativeEvent.isTrusted, type: e.type }))}

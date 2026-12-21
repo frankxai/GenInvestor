@@ -124,6 +124,13 @@ export class ApprovalError extends Error {
   }
 }
 
+/** Wall-clock anchored once, then advanced by a monotonic timer, so a clock change cannot shorten a dwell or stretch a challenge. */
+function monotonicNow(): () => Date {
+  const base = Date.now();
+  const t0 = performance.now();
+  return () => new Date(base + (performance.now() - t0));
+}
+
 const ID_PATTERN = /^[a-z][a-z0-9_.-]{1,63}$/;
 const RISKS: readonly Risk[] = ["read", "propose", "execute"];
 const TRUSTED_GESTURES = new Set(["click", "pointerup", "keydown", "keyup"]);
@@ -166,7 +173,7 @@ class PortfolioRuntime {
 
   constructor(options: RuntimeOptions) {
     this.#gate = options.gate ?? defaultGate;
-    this.#now = options.now ?? (() => new Date());
+    this.#now = options.now ?? monotonicNow();
     this.#minDwellMs = options.minDwellMs ?? 600;
     this.#challengeTtlMs = options.challengeTtlMs ?? 60_000;
     this.#proposalTtlMs = options.proposalTtlMs ?? 15 * 60_000;
@@ -183,7 +190,7 @@ class PortfolioRuntime {
       throw new Error(`register: ${def.id} inputSchema must be an object with additionalProperties:false`);
     }
     validate(schema, {}); // throws on a keyword the validator does not enforce
-    this.#actions.set(def.id, Object.freeze({ ...def }));
+    this.#actions.set(def.id, Object.freeze({ ...def, inputSchema: freezeJson(schema) }));
     void this.#audit("registered", "system", def.id, null, def.risk);
   };
 
@@ -193,7 +200,15 @@ class PortfolioRuntime {
   invoke = async (actionId: string, input: unknown, origin = "agent"): Promise<InvokeOutcome> => {
     const action = this.#actions.get(actionId);
     if (!action) return this.#deny(actionId, "unknown action");
-    const errors = validate(action.inputSchema, input);
+    // Validate the exact JSON snapshot that the handler or the proposal will receive.
+    let snapshot: Args;
+    try {
+      snapshot = freezeJson(input) as Args;
+    } catch {
+      await this.#audit("invalid", "agent", actionId, null, "input is not plain JSON");
+      return { kind: "invalid", errors: ["input is not plain JSON"] };
+    }
+    const errors = validate(action.inputSchema, snapshot);
     if (errors.length > 0) {
       await this.#audit("invalid", "agent", actionId, null, errors.join("; "));
       return { kind: "invalid", errors };
@@ -201,7 +216,7 @@ class PortfolioRuntime {
     const verdict = effectiveVerdict(this.#gate, { actionId, risk: action.risk, caller: "agent" });
     if (verdict === "block") return this.#deny(actionId, "blocked by gate");
     if (action.risk !== "execute" && verdict !== "allow") return this.#deny(actionId, "gate requires a human for this action");
-    const args = input as Args;
+    const args = snapshot;
     if (action.risk === "read") return this.#runRead(action, args);
     return this.#stage(action, args, origin);
   };

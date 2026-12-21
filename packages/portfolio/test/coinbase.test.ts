@@ -64,3 +64,9 @@ test("missing environment is a clear error and nothing is read from source", () 
   assert.throws(() => coinbaseFromEnv({}), (e: VenueError) => e.code === "missing_config");
   assert.equal(coinbaseFromEnv({ COINBASE_KEY_NAME: KEY, COINBASE_PRIVATE_KEY: pem }).id, "coinbase");
 });
+
+test("redirects are refused so a signed request cannot be bounced to another host", async () => {
+  const { f, calls } = fake([page([acct("BTC", "1")])]);
+  await createCoinbaseAdapter({ keyName: KEY, privateKeyPem: pem, fetch: f, now: () => NOW }).getBalances();
+  assert.equal(calls[0]?.init?.redirect, "error");
+});

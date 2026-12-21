@@ -67,6 +67,7 @@ export function createCoinbaseAdapter(cfg: CoinbaseConfig): PortfolioAdapter {
     const token = signJwt(cfg, `GET ${HOST}${path}`, now());
     const res = await doFetch(`https://${HOST}${path}${qs ? `?${qs}` : ""}`, {
       method: "GET",
+      redirect: "error",
       headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
     });
     if (!res.ok) throw new VenueError("http_error", `Coinbase answered ${res.status}.`);

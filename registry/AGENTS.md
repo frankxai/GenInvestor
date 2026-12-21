@@ -11,3 +11,9 @@ Invariants:
 6. `registry/preview/` is generated. Do not edit it; run `tokens.ts preview`.
 
 Run tests: `node --disable-warning=ExperimentalWarning --import ./registry/test/register.mjs --test "registry/test/*.test.ts"`
+
+## Known limit of the approval gate (independent review, 2026-12-21)
+
+`human.approve` receives `isTrusted` from the page. That filters scripted DOM events, and the CI proof shows it does, but a value the browser reports about itself is not an authenticated human at the service that owns a capability. In v1 the only execute action is `bots.halt`, which stops a bot's own schedule through a mock port and moves no money. Before any execute action that touches a real account, the service that owns it must demand its own action-specific confirmation (a server-issued, single-use token bound to the action and arguments, from an authenticated session). Until then, do not wire a live trading port to `runtime`.
+
+The audit chain is in memory. It detects tampering within a session and proves nothing about completeness. A durable, access-controlled server log with the operator identity is future work.

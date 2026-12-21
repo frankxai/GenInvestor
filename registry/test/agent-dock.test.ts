@@ -29,3 +29,21 @@ test("context is embedded when present and the agent is told to fetch it when ab
   assert.match(contextBlock(null), /portfolio_snapshot/);
   assert.ok(MAX_ACTIONS > 0);
 });
+
+import { MAX_MESSAGES, parseAgentRequest } from "../sl-agent-dock/model.ts";
+
+const okAction = { id: "bots.list", description: "list", risk: "read", inputSchema: { type: "object", additionalProperties: false, properties: {} } };
+
+test("the request parser bounds the body and refuses colliding tool names", () => {
+  const msgs = [{ role: "user" }];
+  assert.equal(parseAgentRequest({ messages: msgs, actions: [okAction] }).ok, true);
+  assert.equal(parseAgentRequest(null).ok, false);
+  assert.equal(parseAgentRequest({ messages: [], actions: [] }).ok, false);
+  assert.equal(parseAgentRequest({ messages: new Array(MAX_MESSAGES + 1).fill(msgs[0]) }).ok, false);
+  const collide = parseAgentRequest({ messages: msgs, actions: [{ ...okAction, id: "bots.halt" }, { ...okAction, id: "bots_halt" }] });
+  assert.deepEqual(collide, { ok: false, error: "two actions map to the tool name bots_halt" });
+  assert.equal(parseAgentRequest({ messages: msgs, actions: [{ ...okAction, inputSchema: { type: "object" } }] }).ok, false);
+  assert.equal(parseAgentRequest({ messages: msgs, actions: [{ ...okAction, risk: "root" }] }).ok, false);
+  assert.equal(parseAgentRequest({ messages: msgs, actions: [{ ...okAction, id: "Bad Id" }] }).ok, false);
+  assert.equal(parseAgentRequest({ messages: msgs, actions: new Array(MAX_ACTIONS + 1).fill(okAction) }).ok, false);
+});

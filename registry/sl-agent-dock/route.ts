@@ -1,8 +1,7 @@
 import { convertToModelMessages, createUIMessageStreamResponse, isStepCount, jsonSchema, streamText, toUIMessageStream, tool } from "ai";
 import type { ToolSet, UIMessage } from "ai";
-import { MAX_ACTIONS, contextBlock, toToolName } from "@/components/starlight/sl-agent-dock/model";
+import { MAX_BODY_BYTES, contextBlock, parseAgentRequest, toToolName } from "@/components/starlight/sl-agent-dock/model";
 import { createMockAgentModel } from "@/components/starlight/sl-agent-dock/mock-model";
-import type { ActionDescriptor } from "@/lib/starlight/portfolio/runtime";
 
 export const maxDuration = 30;
 
@@ -11,8 +10,18 @@ const INSTRUCTIONS =
   "any action that is not a read is staged for the person to confirm, and you must say it has not run until they do. Never claim a trade or a halt happened.";
 
 export async function POST(req: Request): Promise<Response> {
-  const body = (await req.json()) as { messages: UIMessage[]; actions?: ActionDescriptor[]; context?: unknown };
-  const actions = (body.actions ?? []).slice(0, MAX_ACTIONS);
+  const raw = await req.text();
+  if (raw.length > MAX_BODY_BYTES) return Response.json({ error: "request too large" }, { status: 413 });
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    return Response.json({ error: "body is not JSON" }, { status: 400 });
+  }
+  const parsed = parseAgentRequest(json);
+  if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
+  const body = parsed.value;
+  const actions = body.actions;
 
   // No `execute`: every tool runs in the browser through runtime.agent, where the risk gate lives.
   const tools: ToolSet = Object.fromEntries(
@@ -22,7 +31,7 @@ export async function POST(req: Request): Promise<Response> {
   const result = streamText({
     model: process.env.PORTFOLIO_AGENT_MODEL ?? createMockAgentModel(),
     instructions: `${INSTRUCTIONS}\n\n${contextBlock(body.context)}`,
-    messages: await convertToModelMessages(body.messages),
+    messages: await convertToModelMessages(body.messages as UIMessage[]),
     stopWhen: isStepCount(4),
     tools,
   });

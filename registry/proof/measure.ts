@@ -150,8 +150,9 @@ await dock.getByTestId("approvals").waitFor({ timeout: 15000 }).catch(() => fail
 await dock.getByTestId("trace").first().waitFor({ timeout: 5000 }).catch(() => failures.push("no tool-call trace was shown"));
 const agentStatus = await rebalance.getAttribute("data-status");
 if (agentStatus === "halted") failures.push("the agent halted a bot without a human");
-await dock.getByRole("button", { name: "Review" }).click();
-const dockConfirm = dock.getByRole("button", { name: "Confirm" });
+const card = dock.getByTestId("approvals").locator("li", { hasText: "bot-rebalance" });
+await card.getByRole("button", { name: "Review" }).click();
+const dockConfirm = card.getByRole("button", { name: "Confirm" });
 await dockConfirm.waitFor({ state: "visible" });
 await gate.waitForFunction(() => ![...document.querySelectorAll('section[aria-label="Agent dock"] button')].some((b) => b.textContent === "Confirm" && (b as HTMLButtonElement).disabled));
 await dockConfirm.click();

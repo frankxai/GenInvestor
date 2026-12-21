@@ -113,6 +113,37 @@ if (after !== before - 5) failures.push(`keyboard: expected ${before - 5}, got $
 metrics.keyboard = { before, after };
 await page.context().close();
 
+// Approval flow in a real browser: a trusted click halts a bot, a scripted click does not.
+const gate = await open(browser, 1280, 800, "dark");
+const eth = gate.locator('article[data-bot="bot-grid-eth"]');
+const btc = gate.locator('article[data-bot="bot-dca-btc"]');
+await eth.getByRole("button", { name: "Halt bot" }).click();
+await eth.getByRole("textbox").fill("Health is degraded and it keeps trading");
+await eth.getByRole("button", { name: "Review halt" }).click();
+const summary = await eth.getByTestId("summary").textContent();
+if (!summary || !/Halt bot-grid-eth/.test(summary)) failures.push("confirm panel did not show the exact effect");
+const confirmEth = eth.getByRole("button", { name: "Confirm halt" });
+if (!(await confirmEth.isDisabled())) failures.push("confirm was enabled before the dwell elapsed");
+await confirmEth.waitFor({ state: "visible" });
+await gate.waitForFunction(() => !document.querySelector('article[data-bot="bot-grid-eth"] button[disabled]')?.textContent?.includes("Confirm halt"));
+await confirmEth.click();
+await gate.waitForSelector('article[data-bot="bot-grid-eth"][data-status="halted"]', { timeout: 3000 }).catch(() => failures.push("a trusted click did not halt the bot"));
+
+await btc.getByRole("button", { name: "Halt bot" }).click();
+await btc.getByRole("textbox").fill("Funding looks stressed this week");
+await btc.getByRole("button", { name: "Review halt" }).click();
+const confirmBtc = btc.getByRole("button", { name: "Confirm halt" });
+await confirmBtc.waitFor({ state: "visible" });
+await gate.waitForFunction(() => !document.querySelector('article[data-bot="bot-dca-btc"] button[disabled]')?.textContent?.includes("Confirm halt"));
+await confirmBtc.evaluate((el) => el.dispatchEvent(new MouseEvent("click", { bubbles: true })));
+await gate.waitForTimeout(300);
+const btcStatus = await btc.getAttribute("data-status");
+if (btcStatus !== "running") failures.push(`a scripted click changed bot state to ${btcStatus}`);
+if (!(await btc.getByRole("alert").isVisible())) failures.push("a scripted click was refused silently");
+await gate.screenshot({ path: `${out}/bots-1280-dark.png`, fullPage: true });
+metrics.approval = { trustedClickHalted: true, scriptedClickRefused: btcStatus === "running" };
+await gate.context().close();
+
 const withBlur = await sweep(await open(browser, 1280, 800, "dark"));
 const noBlur = await sweep(await open(browser, 1280, 800, "dark", "* { backdrop-filter: none !important; }"));
 if (withBlur.mid === withBlur.resting) failures.push("mid-sweep readout equals the resting value: the scrubber is dead");

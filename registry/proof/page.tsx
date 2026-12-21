@@ -8,6 +8,26 @@ import { SlSentimentField } from "@/components/starlight/sl-sentiment-field/sl-s
 import { createMockSentimentAdapter } from "@/components/starlight/sl-sentiment-field/mock-adapter";
 import type { SentimentSeries } from "@/components/starlight/sl-sentiment-field/contract";
 
+import { SlBotGrid } from "@/components/starlight/sl-bot-grid/sl-bot-grid";
+import { createMockBotDesk, createMockPortfolioAdapter } from "@/lib/starlight/portfolio/adapters";
+import type { Bot } from "@/lib/starlight/portfolio/adapters";
+import { registerPortfolioActions } from "@/lib/starlight/portfolio/actions";
+import { createContextStore } from "@/lib/starlight/portfolio/context";
+import { createRuntime } from "@/lib/starlight/portfolio/runtime";
+
+function createDesk() {
+  const runtime = createRuntime();
+  const desk = createMockBotDesk();
+  const context = createContextStore({
+    portfolio: createMockPortfolioAdapter(),
+    bots: desk,
+    now: () => new Date(),
+    pendingProposals: () => runtime.human.proposals().filter((x) => x.status === "pending").length,
+  });
+  registerPortfolioActions(runtime, { context, bots: desk, kill: desk });
+  return { runtime, desk };
+}
+
 const END = Date.UTC(2026, 11, 20);
 const series = mockSeries({ seed: 7, count: 5000, end: END, stepMs: 3_600_000, start: 100_000, drift: 0.0001, volatility: 0.01 });
 const benchmark = mockSeries({ seed: 11, count: 5000, end: END, stepMs: 3_600_000, start: 4_000, drift: 0.00008, volatility: 0.006 });
@@ -20,6 +40,10 @@ export default function ProofPage() {
   React.useEffect(() => {
     void createMockSentimentAdapter({ divergent: ["BTC"] }).load(["BTC", "ETH"], WINDOW).then(setSentiment);
   }, []);
+  const [{ runtime, desk }] = React.useState(createDesk);
+  const [bots, setBots] = React.useState<Bot[]>([]);
+  const refreshBots = React.useCallback(() => void desk.listBots().then(setBots), [desk]);
+  React.useEffect(refreshBots, [refreshBots]);
   return (
     <main className="bg-background text-foreground min-h-screen p-6">
       <div className="sl-glass-strong mx-auto max-w-3xl rounded-2xl p-6">
@@ -34,6 +58,9 @@ export default function ProofPage() {
       </div>
       <div className="mx-auto mt-6 max-w-3xl">
         <SlSentimentField series={sentiment} prices={{ BTC: btcPrice }} />
+      </div>
+      <div className="mx-auto mt-6 max-w-3xl">
+        <SlBotGrid bots={bots} runtime={runtime} onChanged={refreshBots} />
       </div>
     </main>
   );

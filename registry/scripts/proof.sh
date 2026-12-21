@@ -22,6 +22,7 @@ echo "zero any"
 echo "::endgroup::"
 
 echo "::group::build registry"
+node --disable-warning=ExperimentalWarning "$ROOT/registry/scripts/core.ts"
 node --disable-warning=ExperimentalWarning "$ROOT/registry/scripts/manifest.ts"
 (cd "$ROOT" && pnpm dlx shadcn@latest build registry/registry.json --output "$WORK/r")
 ls "$WORK/r"
@@ -43,7 +44,7 @@ fs.writeFileSync("components.json",JSON.stringify(c,null,2));'
 echo "::endgroup::"
 
 echo "::group::install from @starlight"
-pnpm dlx shadcn@latest add @starlight/starlight-font-display @starlight/starlight-tokens @starlight/sl-portfolio-line @starlight/sl-sentiment-field --yes --overwrite
+pnpm dlx shadcn@latest add @starlight/starlight-font-display @starlight/starlight-tokens @starlight/sl-portfolio-line @starlight/sl-sentiment-field @starlight/starlight-portfolio-core @starlight/sl-bot-grid --yes --overwrite
 mkdir -p app/proof && cp "$ROOT/registry/proof/page.tsx" app/proof/page.tsx
 echo "::endgroup::"
 
